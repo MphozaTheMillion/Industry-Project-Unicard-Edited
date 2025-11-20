@@ -19,6 +19,7 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import React, { useEffect } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { PhotoCapture } from './photo-capture';
 
 const formSchema = z.object({
   firstName: z.string().min(1, { message: 'First name is required.' }),
@@ -29,6 +30,7 @@ const formSchema = z.object({
   confirmPassword: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   courseCode: z.string().min(1, { message: 'Course code is required.' }),
   campusName: z.string().min(1, { message: 'Campus name is required.' }),
+  photoUrl: z.string().optional(),
 }).refine(data => data.password === data.confirmPassword, {
   message: "Passwords don't match.",
   path: ['confirmPassword'],
@@ -51,6 +53,7 @@ export function StudentRegisterForm() {
       confirmPassword: '',
       courseCode: '',
       campusName: '',
+      photoUrl: '',
     },
   });
 
@@ -77,7 +80,7 @@ export function StudentRegisterForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
-        <div className="space-y-4 px-1 pr-3 max-h-[50vh] overflow-y-auto">
+        <div className="space-y-4 px-1 pr-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
               control={form.control}
@@ -202,6 +205,13 @@ export function StudentRegisterForm() {
               </FormItem>
             )}
           />
+           <FormItem>
+              <FormLabel>Live Photo Capture</FormLabel>
+              <FormControl>
+                <PhotoCapture onImageCapture={(url) => form.setValue('photoUrl', url)} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
         </div>
         <CardFooter className="flex flex-col gap-4 px-0 pt-6">
           <Button type="submit" className="w-full">

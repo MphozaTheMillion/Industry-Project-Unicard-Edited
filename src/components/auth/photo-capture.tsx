@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -10,11 +10,11 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogClose,
 } from '@/components/ui/dialog';
 import { Camera, RefreshCw, Check } from 'lucide-react';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
+import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 type PhotoCaptureProps = {
   onImageCapture: (url: string) => void;
@@ -23,11 +23,53 @@ type PhotoCaptureProps = {
 export function PhotoCapture({ onImageCapture }: PhotoCaptureProps) {
   const [open, setOpen] = useState(false);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const { toast } = useToast();
+  
+  useEffect(() => {
+    if (open) {
+      const getCameraPermission = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({video: true});
+          setHasCameraPermission(true);
+  
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Access Denied',
+            description: 'Please enable camera permissions in your browser settings to use this feature.',
+          });
+        }
+      };
+  
+      getCameraPermission();
+
+      return () => {
+        if (videoRef.current && videoRef.current.srcObject) {
+          const stream = videoRef.current.srcObject as MediaStream;
+          stream.getTracks().forEach(track => track.stop());
+        }
+      }
+    }
+  }, [open, toast]);
 
   const handleCapture = () => {
-    const placeholder = PlaceHolderImages.find(p => p.id === 'user-avatar-1');
-    if (placeholder) {
-      setCapturedImage(placeholder.imageUrl);
+    if (videoRef.current) {
+      const canvas = document.createElement('canvas');
+      canvas.width = videoRef.current.videoWidth;
+      canvas.height = videoRef.current.videoHeight;
+      const context = canvas.getContext('2d');
+      if (context) {
+        context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/png');
+        setCapturedImage(dataUrl);
+      }
     }
   };
 
@@ -45,7 +87,7 @@ export function PhotoCapture({ onImageCapture }: PhotoCaptureProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">
+        <Button variant="outline" className='w-full'>
           <Camera className="mr-2 h-4 w-4" />
           Take Photo
         </Button>
@@ -62,13 +104,26 @@ export function PhotoCapture({ onImageCapture }: PhotoCaptureProps) {
             {capturedImage ? (
               <Image src={capturedImage} alt="Captured preview" layout="fill" objectFit="cover" data-ai-hint="person portrait" />
             ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center bg-muted/50 text-muted-foreground">
-                <Camera className="h-16 w-16" />
-                <p>Camera Preview</p>
-              </div>
+                <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted />
+            )}
+             { hasCameraPermission === false && (
+                <div className="absolute inset-0 flex h-full w-full flex-col items-center justify-center bg-muted/80 text-muted-foreground">
+                    <Camera className="h-16 w-16" />
+                    <p>Camera not available</p>
+                </div>
             )}
           </div>
         </div>
+        
+        {hasCameraPermission === false && (
+          <Alert variant="destructive">
+            <AlertTitle>Camera Access Required</AlertTitle>
+            <AlertDescription>
+              Please allow camera access to use this feature. You may need to grant permissions in your browser settings.
+            </AlertDescription>
+          </Alert>
+        )}
+
         <DialogFooter>
           {capturedImage ? (
             <div className='w-full grid grid-cols-2 gap-2'>
@@ -82,7 +137,7 @@ export function PhotoCapture({ onImageCapture }: PhotoCaptureProps) {
               </Button>
             </div>
           ) : (
-            <Button onClick={handleCapture} className='w-full'>
+            <Button onClick={handleCapture} className='w-full' disabled={hasCameraPermission !== true}>
               <Camera className="mr-2 h-4 w-4" />
               Capture
             </Button>

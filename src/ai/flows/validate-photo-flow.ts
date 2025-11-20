@@ -44,8 +44,6 @@ The photo must meet the following criteria:
 - Only one person in the photo.
 - The person should be looking directly at the camera.
 - The photo should be taken from the neck up.
-- The face must be centered and not too close or too far.
-- The face must be evenly lit, with no harsh shadows or strong backlighting.
 - The person's eyes must be open and their mouth closed with a neutral expression.
 - No hats, sunglasses, or other accessories obscuring the face.
 - The background should be plain and not busy.

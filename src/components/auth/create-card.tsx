@@ -14,8 +14,6 @@ type CreateCardProps = {
 const guidelines = [
   { icon: User, text: 'Take photo from the neck up.' },
   { icon: Smile, text: 'Look directly at the camera with a neutral expression.' },
-  { icon: Framer, text: 'Center your face and hold still.' },
-  { icon: CheckCircle, text: 'Ensure your face is evenly lit, avoiding shadows.' },
   { icon: AlertTriangle, text: 'No hats, sunglasses, or busy backgrounds.' },
 ];
 

@@ -18,7 +18,7 @@ type LivenessCheckProps = {
   referenceImageUrl: string;
 };
 
-const gestures = ['Blink your eyes', 'Nod your head up and down'];
+const gestures = ['Blink your eyes'];
 
 export function LivenessCheck({ onResult, referenceImageUrl }: LivenessCheckProps) {
   const videoRef = useRef<HTMLVideoElement>(null);

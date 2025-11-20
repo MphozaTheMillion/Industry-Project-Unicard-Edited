@@ -6,8 +6,8 @@ import { StudentCardIcon } from '@/components/icons/student-card-icon';
 export default function Home() {
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4 space-y-8">
-      <div className="flex items-center justify-center w-24 h-24 rounded-full bg-accent">
-        <StudentCardIcon className="w-12 h-12 text-primary" />
+      <div className="flex items-center justify-center w-32 h-32 rounded-full bg-accent">
+        <StudentCardIcon className="w-16 h-16 text-primary" />
       </div>
 
       <div className="text-center space-y-2">

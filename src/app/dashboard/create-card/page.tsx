@@ -75,14 +75,14 @@ export default function CreateCardPage() {
         </Button>
       </div>
 
-      <Card className="max-w-3xl mx-auto">
+      <Card className="max-w-4xl mx-auto">
         <CardHeader>
           <CardTitle className="font-headline text-3xl">Create Your Digital ID Card</CardTitle>
           <CardDescription>
             Follow the instructions to capture a clear and professional photo for your ID.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex justify-center">
           {imageDataUrl ? (
             <div className="flex flex-col items-center gap-4">
                <Image 
@@ -98,7 +98,9 @@ export default function CreateCardPage() {
               </p>
             </div>
           ) : (
-            <CreateCard onImageCapture={handleImageCapture} />
+            <div className="w-full max-w-3xl">
+              <CreateCard onImageCapture={handleImageCapture} />
+            </div>
           )}
         </CardContent>
         {imageDataUrl && (

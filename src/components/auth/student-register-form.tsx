@@ -26,13 +26,19 @@ const formSchema = z.object({
   studentNumber: z.string().min(1, { message: 'Student number is required.' }),
   email: z.string().email({ message: 'Invalid email address.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+  confirmPassword: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   courseCode: z.string().min(1, { message: 'Course code is required.' }),
+  campusName: z.string().min(1, { message: 'Campus name is required.' }),
+}).refine(data => data.password === data.confirmPassword, {
+  message: "Passwords don't match.",
+  path: ['confirmPassword'],
 });
 
 export function StudentRegisterForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = React.useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -42,7 +48,9 @@ export function StudentRegisterForm() {
       studentNumber: '',
       email: '',
       password: '',
+      confirmPassword: '',
       courseCode: '',
+      campusName: '',
     },
   });
 
@@ -58,7 +66,7 @@ export function StudentRegisterForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
-        <div className="space-y-4 px-1 max-h-[40vh] overflow-y-auto pr-3">
+        <div className="space-y-4 px-1 pr-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
               control={form.control}
@@ -144,6 +152,41 @@ export function StudentRegisterForm() {
                     {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                   </button>
                 </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="confirmPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Confirm Password</FormLabel>
+                <div className="relative">
+                  <FormControl>
+                    <Input type={showConfirmPassword ? 'text' : 'password'} placeholder="••••••••" {...field} />
+                  </FormControl>
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground"
+                  >
+                    {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="campusName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Campus Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="Main Campus" {...field} />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}

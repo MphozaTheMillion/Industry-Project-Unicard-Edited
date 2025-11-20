@@ -17,45 +17,36 @@ import { CardFooter } from '../ui/card';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { PhotoCapture } from './photo-capture';
-import Image from 'next/image';
+import React from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 
 const formSchema = z.object({
-  fullName: z.string().min(1, { message: 'Full name is required.' }),
+  firstName: z.string().min(1, { message: 'First name is required.' }),
+  lastName: z.string().min(1, { message: 'Last name is required.' }),
   studentNumber: z.string().min(1, { message: 'Student number is required.' }),
   email: z.string().email({ message: 'Invalid email address.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   courseCode: z.string().min(1, { message: 'Course code is required.' }),
-  campusName: z.string().min(1, { message: 'Campus name is required.' }),
-  photo: z.string().optional(),
 });
 
 export function StudentRegisterForm() {
   const router = useRouter();
   const { toast } = useToast();
+  const [showPassword, setShowPassword] = React.useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      fullName: '',
+      firstName: '',
+      lastName: '',
       studentNumber: '',
       email: '',
       password: '',
       courseCode: '',
-      campusName: '',
-      photo: '',
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!values.photo) {
-        toast({
-            title: "Photo Required",
-            description: "Please capture a photo for your ID card.",
-            variant: "destructive"
-        });
-        return;
-    }
     console.log(values);
     toast({
       title: "Registration Successful",
@@ -68,66 +59,35 @@ export function StudentRegisterForm() {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
         <div className="space-y-4 px-1 max-h-[40vh] overflow-y-auto pr-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="firstName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>First Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. John" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="lastName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Last Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. Doe" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
           <FormField
-            control={form.control}
-            name="photo"
-            render={({ field }) => (
-              <FormItem className="flex flex-col items-center gap-4">
-                {field.value && (
-                    <Image
-                        src={field.value}
-                        alt="Captured photo"
-                        width={100}
-                        height={100}
-                        className="rounded-full border-4 border-accent"
-                    />
-                )}
-                <PhotoCapture onImageCapture={(url) => field.onChange(url)} />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="fullName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Full Name</FormLabel>
-                <FormControl>
-                  <Input placeholder="e.g. Jane Doe" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email</FormLabel>
-                <FormControl>
-                  <Input type="email" placeholder="e.g. jane.doe@university.edu" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Password</FormLabel>
-                <FormControl>
-                  <Input type="password" placeholder="••••••••" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-           <FormField
             control={form.control}
             name="studentNumber"
             render={({ field }) => (
@@ -140,14 +100,14 @@ export function StudentRegisterForm() {
               </FormItem>
             )}
           />
-          <FormField
+           <FormField
             control={form.control}
             name="courseCode"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Course Code</FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g. BSc-CS" {...field} />
+                  <Input placeholder="e.g. COS301" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -155,13 +115,35 @@ export function StudentRegisterForm() {
           />
           <FormField
             control={form.control}
-            name="campusName"
+            name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Campus Name</FormLabel>
+                <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g. Main Campus" {...field} />
+                  <Input type="email" placeholder="studentnumber@tut4life.ac.za" {...field} />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Password</FormLabel>
+                <div className="relative">
+                  <FormControl>
+                    <Input type={showPassword ? 'text' : 'password'} placeholder="••••••••" {...field} />
+                  </FormControl>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground"
+                  >
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
                 <FormMessage />
               </FormItem>
             )}

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser, useFirestore, useDoc, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { doc, serverTimestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -41,13 +41,16 @@ export default function CreateCardPage() {
     const collectionName = userData.role === 'student' ? 'studentProfiles' : 'staffProfiles';
     const profileRef = doc(firestore, collectionName, user.uid);
     
-    updateDocumentNonBlocking(profileRef, { photoUrl: imageDataUrl });
+    updateDocumentNonBlocking(profileRef, { 
+      photoUrl: imageDataUrl,
+      photoUpdatedAt: serverTimestamp() 
+    });
 
     toast({
       title: 'Success!',
       description: 'Your new digital ID card photo has been saved.',
     });
-    router.push('/dashboard/view-card');
+    router.push('/dashboard');
   };
   
   if (isUserLoading || isUserDataLoading) {

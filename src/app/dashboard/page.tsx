@@ -1,7 +1,7 @@
 'use client';
 
 import { useUser, useDoc, useMemoFirebase } from '@/firebase';
-import { doc, getFirestore } from 'firebase/firestore';
+import { doc, getFirestore, Timestamp } from 'firebase/firestore';
 import {
   Card,
   CardDescription,
@@ -11,8 +11,10 @@ import {
 import { ArrowRight, Eye, CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
@@ -26,18 +28,46 @@ export default function DashboardPage() {
 
   const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
 
+  const profileRef = useMemoFirebase(() => {
+    if (!user || !userData?.role) return null;
+    const collectionName = userData.role === 'student' ? 'studentProfiles' : 'staffProfiles';
+    return doc(firestore, collectionName, user.uid);
+  }, [firestore, user, userData?.role]);
+
+  const { data: profileData, isLoading: isProfileLoading } = useDoc<{photoUrl?: string, photoUpdatedAt?: Timestamp}>(profileRef);
+
+  const [canCreateCard, setCanCreateCard] = useState(true);
+
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/login');
     }
   }, [user, isUserLoading, router]);
 
+  useEffect(() => {
+    if (profileData?.photoUrl && profileData.photoUpdatedAt) {
+      const now = new Date();
+      const updatedAt = profileData.photoUpdatedAt.toDate();
+      const oneYear = 365 * 24 * 60 * 60 * 1000;
+      if (now.getTime() - updatedAt.getTime() < oneYear) {
+        setCanCreateCard(false);
+      } else {
+        setCanCreateCard(true);
+      }
+    } else {
+      setCanCreateCard(true);
+    }
+  }, [profileData]);
+
+
   const getFirstName = (fullName: string | undefined) => {
     if (!fullName) return '';
     return fullName.split(' ')[0];
   };
 
-  if (isUserLoading || isUserDataLoading) {
+  const isLoading = isUserLoading || isUserDataLoading || isProfileLoading;
+
+  if (isLoading) {
     return (
       <div className="container mx-auto px-4 py-8">
         <Skeleton className="h-10 w-1/2 mb-2" />
@@ -49,6 +79,29 @@ export default function DashboardPage() {
       </div>
     );
   }
+  
+  const CreateCardWrapper = canCreateCard ? Link : 'div';
+  
+  const createCardContent = (
+    <Card className={cn("group transition-all duration-300 h-full", !canCreateCard ? "bg-muted/50 cursor-not-allowed" : "hover:shadow-lg hover:border-primary")}>
+      <CardHeader className="flex-row items-start gap-4">
+        <div className="bg-accent text-accent-foreground p-3 rounded-lg">
+          <CreditCard className="h-6 w-6" />
+        </div>
+        <div className="flex-1">
+          <CardTitle>Create Digital Card</CardTitle>
+          <CardDescription>Get your new ID card.</CardDescription>
+        </div>
+         <ArrowRight className={cn("h-5 w-5 text-muted-foreground", canCreateCard && "group-hover:translate-x-1 transition-transform")} />
+      </CardHeader>
+      <div className="px-6 pb-6">
+        <p className="text-sm text-muted-foreground">
+          Use your device's camera to take a professional photo and
+          generate your new digital ID card.
+        </p>
+      </div>
+    </Card>
+  );
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -62,26 +115,23 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <Link href="/dashboard/create-card">
-          <Card className="group hover:shadow-lg hover:border-primary transition-all duration-300 h-full">
-            <CardHeader className="flex-row items-start gap-4">
-              <div className="bg-accent text-accent-foreground p-3 rounded-lg">
-                <CreditCard className="h-6 w-6" />
-              </div>
-              <div className="flex-1">
-                <CardTitle>Create Digital Card</CardTitle>
-                <CardDescription>Get your new ID card.</CardDescription>
-              </div>
-               <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
-            </CardHeader>
-            <div className="px-6 pb-6">
-              <p className="text-sm text-muted-foreground">
-                Use your device's camera to take a professional photo and
-                generate your new digital ID card.
-              </p>
-            </div>
-          </Card>
-        </Link>
+        {canCreateCard ? (
+           <Link href="/dashboard/create-card">
+            {createCardContent}
+          </Link>
+        ) : (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="w-full h-full">{createCardContent}</div>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>You can only create a new card once a year.</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        )}
+
         <Link href="/dashboard/view-card">
           <Card className="group hover:shadow-lg hover:border-primary transition-all duration-300 h-full">
             <CardHeader className="flex-row items-start gap-4">

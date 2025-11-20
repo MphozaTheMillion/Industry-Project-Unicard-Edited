@@ -69,6 +69,10 @@
           "type": "string",
           "description": "URL to the student's profile picture.",
           "format": "uri"
+        },
+        "photoUpdatedAt": {
+          "type": "object",
+          "description": "Timestamp of when the photo was last updated."
         }
       },
       "required": [
@@ -78,8 +82,7 @@
         "surname",
         "initials",
         "courseCode",
-        "campusName",
-        "photoUrl"
+        "campusName"
       ]
     },
     "StaffProfile": {
@@ -89,7 +92,8 @@
       "description": "Represents the profile information specific to a staff member.",
       "properties": {
         "id": {
-          "type": "string",
+          "type":
+"string",
           "description": "Unique identifier for the StaffProfile entity."
         },
         "userId": {
@@ -116,6 +120,10 @@
           "type": "string",
           "description": "URL to the staff member's profile picture.",
           "format": "uri"
+        },
+        "photoUpdatedAt": {
+          "type": "object",
+          "description": "Timestamp of when the photo was last updated."
         }
       },
       "required": [
@@ -124,8 +132,7 @@
         "staffId",
         "department",
         "surname",
-        "campusName",
-        "photoUrl"
+        "campusName"
       ]
     }
   },

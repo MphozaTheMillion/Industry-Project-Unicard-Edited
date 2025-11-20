@@ -2,7 +2,7 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Camera, AlertTriangle, CheckCircle, User, Smile, Framer, CameraOff, Loader2 } from 'lucide-react';
+import { Camera, Eye, User, Smile, CameraOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { validatePhoto } from '@/ai/flows/validate-photo-flow';
@@ -13,8 +13,8 @@ type CreateCardProps = {
 
 const guidelines = [
   { icon: User, text: 'Take photo from the neck up.' },
-  { icon: Smile, text: 'Look directly at the camera with a neutral expression.' },
-  { icon: AlertTriangle, text: 'No hats, sunglasses, or busy backgrounds.' },
+  { icon: Smile, text: 'Look at the camera with a neutral expression (mouth closed).' },
+  { icon: Eye, text: 'Ensure your eyes are open and clearly visible.' },
 ];
 
 export function CreateCard({ onImageCapture }: CreateCardProps) {
@@ -109,7 +109,7 @@ export function CreateCard({ onImageCapture }: CreateCardProps) {
 
         {hasCameraPermission === false && (
             <Alert variant="destructive">
-                <AlertTriangle className="h-4 w-4" />
+                <CameraOff className="h-4 w-4" />
                 <AlertTitle>Camera Access Required</AlertTitle>
                 <AlertDescription>
                 Allow camera access in your browser to continue.
@@ -128,7 +128,7 @@ export function CreateCard({ onImageCapture }: CreateCardProps) {
               <p className="text-sm text-muted-foreground">Please grant camera permissions.</p>
             </div>
           )}
-          <div className="absolute inset-0 border-[8px] border-background/50 rounded-lg box-border" />
+          <div className="absolute inset-0 border-8 border-background/50 rounded-[inherit] box-border pointer-events-none" />
           {isProcessing && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted/80 text-center p-4">
                 <Loader2 className="h-12 w-12 text-primary animate-spin mb-2" />

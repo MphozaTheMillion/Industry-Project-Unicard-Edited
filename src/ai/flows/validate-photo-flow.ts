@@ -46,7 +46,6 @@ The photo must meet the following criteria:
 - The photo should be taken from the neck up.
 - The person's eyes must be open and their mouth closed with a neutral expression.
 - No hats, sunglasses, or other accessories obscuring the face.
-- The background should be plain and not busy.
 
 Analyze the provided photo and determine if it's valid.
 

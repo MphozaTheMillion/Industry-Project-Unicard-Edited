@@ -33,7 +33,7 @@ const formSchema = z.object({
   path: ['confirmPassword'],
 });
 
-const existingUsers: string[] = [];
+const existingUsers: string[] = ["alan.grant@outlook.com"];
 
 export function StaffRegisterForm() {
   const router = useRouter();

@@ -27,12 +27,17 @@ const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
   workCode: z.string().min(1, { message: 'Work code is required.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+  confirmPassword: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+}).refine(data => data.password === data.confirmPassword, {
+  message: "Passwords don't match.",
+  path: ['confirmPassword'],
 });
 
 export function AdminRegisterForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = React.useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -43,6 +48,7 @@ export function AdminRegisterForm() {
       email: '',
       workCode: '',
       password: '',
+      confirmPassword: '',
     },
   });
 
@@ -58,7 +64,7 @@ export function AdminRegisterForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
-        <div className="space-y-4 px-1 pr-3">
+        <div className="space-y-4 px-1 pr-3 max-h-[420px] overflow-y-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
               control={form.control}
@@ -142,6 +148,28 @@ export function AdminRegisterForm() {
                     className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground"
                   >
                     {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="confirmPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Confirm Password</FormLabel>
+                <div className="relative">
+                  <FormControl>
+                    <Input type={showConfirmPassword ? 'text' : 'password'} placeholder="••••••••" {...field} />
+                  </FormControl>
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground"
+                  >
+                    {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                   </button>
                 </div>
                 <FormMessage />

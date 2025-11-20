@@ -22,7 +22,7 @@ import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
 
 const formSchema = z.object({
-  emailOrName: z.string().min(1, { message: 'Email or full name is required.' }),
+  email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   role: z.enum(['student', 'staff', 'admin', 'technician'], {
     required_error: 'You must select a role to log in.',
@@ -36,10 +36,13 @@ export function LoginForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      emailOrName: '',
+      email: '',
       password: '',
+      role: 'student',
     },
   });
+
+  const role = form.watch('role');
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     // This is a mock check. In a real app, you'd check against a database.
@@ -114,14 +117,22 @@ export function LoginForm() {
           />
           <FormField
             control={form.control}
-            name="emailOrName"
+            name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email / Full Name</FormLabel>
+                <FormLabel>Email</FormLabel>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <FormControl>
-                    <Input placeholder="e.g. john.doe@university.edu" {...field} className="pl-10" />
+                    <Input
+                      placeholder={
+                        role === 'student'
+                          ? 'studentnumber@tut4life.ac.za'
+                          : 'name@outlook.com'
+                      }
+                      {...field}
+                      className="pl-10"
+                    />
                   </FormControl>
                 </div>
                 <FormMessage />

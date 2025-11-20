@@ -12,7 +12,7 @@ export default function Home() {
 
       <div className="text-center space-y-2">
         <h1 className="font-headline text-5xl md:text-6xl font-bold tracking-tighter text-foreground">
-          Welcome to Unicard
+          Unicard
         </h1>
         <p className="text-lg md:text-xl text-muted-foreground font-body">
           Your digital student and staff card, always with you.

@@ -10,7 +10,6 @@ import { Label } from '@/components/ui/label';
 import { useState } from 'react';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '../ui/form';
 import { useForm } from 'react-hook-form';
-import { ScrollArea } from '../ui/scroll-area';
 
 type Role = 'student' | 'staff' | 'admin' | 'technician';
 
@@ -76,12 +75,12 @@ export function RegisterForm() {
                 />
             </form>
         </Form>
-        <ScrollArea className="h-[60vh] pr-4">
+        <div className="pr-1">
             {role === 'student' && <StudentRegisterForm />}
             {role === 'staff' && <StaffRegisterForm />}
             {role === 'admin' && <AdminRegisterForm />}
             {role === 'technician' && <TechnicianRegisterForm />}
-        </ScrollArea>
+        </div>
       </div>
     </CardContent>
   );

@@ -126,7 +126,7 @@ service cloud.firestore {
      * @principle Enforces document ownership for all operations via a denormalized `userId` field.
      */
     match /staffProfiles/{staffProfileId} {
-      allow get: if isAccessingOwnProfile();
+      allow get: if isOwner(staffProfileId) || isAccessingOwnProfile();
       allow list: if false;
       allow create: if isCreatingOwnProfile() && request.resource.data.id == staffProfileId;
       allow update: if isAccessingOwnProfile() && isUserIdImmutable();

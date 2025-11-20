@@ -33,6 +33,8 @@ const formSchema = z.object({
   path: ['confirmPassword'],
 });
 
+const existingUsers: string[] = [];
+
 export function AdminRegisterForm() {
   const router = useRouter();
   const { toast } = useToast();
@@ -53,6 +55,14 @@ export function AdminRegisterForm() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
+    if (existingUsers.includes(values.email)) {
+      toast({
+        variant: 'destructive',
+        title: 'Registration Failed',
+        description: 'An account with this email already exists.',
+      });
+      return;
+    }
     console.log(values);
     toast({
       title: "Registration Successful",

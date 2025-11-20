@@ -25,6 +25,7 @@ const formSchema = z.object({
   lastName: z.string().min(1, { message: 'Last name is required.' }),
   adminId: z.string().min(1, { message: 'Admin ID is required.' }),
   email: z.string().email({ message: 'Invalid email address.' }),
+  workCode: z.string().min(1, { message: 'Work code is required.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
 });
 
@@ -40,6 +41,7 @@ export function AdminRegisterForm() {
       lastName: '',
       adminId: '',
       email: '',
+      workCode: '',
       password: '',
     },
   });
@@ -105,7 +107,20 @@ export function AdminRegisterForm() {
               <FormItem>
                 <FormLabel>Work Email</FormLabel>
                 <FormControl>
-                  <Input type="email" placeholder="e.g. j.doe@university.admin" {...field} />
+                  <Input type="email" placeholder="name@outlook.com" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="workCode"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Work Code</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g. WC54321" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

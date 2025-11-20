@@ -30,7 +30,6 @@ const formSchema = z.object({
   confirmPassword: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   courseCode: z.string().min(1, { message: 'Course code is required.' }),
   campusName: z.string().min(1, { message: 'Campus name is required.' }),
-  photoUrl: z.string().optional(),
 }).refine(data => data.password === data.confirmPassword, {
   message: "Passwords don't match.",
   path: ['confirmPassword'],
@@ -53,7 +52,6 @@ export function StudentRegisterForm() {
       confirmPassword: '',
       courseCode: '',
       campusName: '',
-      photoUrl: '',
     },
   });
 
@@ -65,7 +63,7 @@ export function StudentRegisterForm() {
     } else {
       form.setValue('email', '');
     }
-  }, [studentNumber, form.setValue]);
+  }, [studentNumber, form]);
 
 
   function onSubmit(values: z.infer<typeof formSchema>) {
@@ -205,13 +203,6 @@ export function StudentRegisterForm() {
               </FormItem>
             )}
           />
-           <FormItem>
-              <FormLabel>Live Photo Capture</FormLabel>
-              <FormControl>
-                <PhotoCapture onImageCapture={(url) => form.setValue('photoUrl', url)} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
         </div>
         <CardFooter className="flex flex-col gap-4 px-0 pt-6">
           <Button type="submit" className="w-full">

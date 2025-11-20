@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { format, addYears } from 'date-fns';
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
@@ -37,6 +38,7 @@ export default function DashboardPage() {
   const { data: profileData, isLoading: isProfileLoading } = useDoc<{photoUrl?: string, photoUpdatedAt?: Timestamp}>(profileRef);
 
   const [canCreateCard, setCanCreateCard] = useState(true);
+  const [nextCardDate, setNextCardDate] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -48,14 +50,18 @@ export default function DashboardPage() {
     if (profileData?.photoUrl && profileData.photoUpdatedAt) {
       const now = new Date();
       const updatedAt = profileData.photoUpdatedAt.toDate();
-      const oneYear = 365 * 24 * 60 * 60 * 1000;
-      if (now.getTime() - updatedAt.getTime() < oneYear) {
+      const oneYearLater = addYears(updatedAt, 1);
+
+      if (now.getTime() < oneYearLater.getTime()) {
         setCanCreateCard(false);
+        setNextCardDate(format(oneYearLater, 'PPP'));
       } else {
         setCanCreateCard(true);
+        setNextCardDate(null);
       }
     } else {
       setCanCreateCard(true);
+      setNextCardDate(null);
     }
   }, [profileData]);
 
@@ -126,7 +132,9 @@ export default function DashboardPage() {
                 <div className="w-full h-full">{createCardContent}</div>
               </TooltipTrigger>
               <TooltipContent>
-                <p>You can only create a new card once a year.</p>
+                <p>
+                  Available again on: {nextCardDate}
+                </p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>

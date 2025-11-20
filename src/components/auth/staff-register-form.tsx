@@ -29,6 +29,7 @@ const formSchema = z.object({
   staffId: z.string().min(1, { message: 'Staff ID is required.' }),
   email: z.string().email({ message: 'Invalid email address.' }),
   department: z.string().min(1, { message: 'Department is required.' }),
+  campusName: z.string().min(1, { message: 'Campus name is required.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   confirmPassword: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
 }).refine(data => data.password === data.confirmPassword, {
@@ -52,6 +53,7 @@ export function StaffRegisterForm() {
       staffId: '',
       email: '',
       department: '',
+      campusName: '',
       password: '',
       confirmPassword: '',
     },
@@ -75,7 +77,8 @@ export function StaffRegisterForm() {
         userId: user.uid,
         staffId: values.staffId,
         department: values.department,
-        title: 'Staff', // Default title
+        surname: values.lastName,
+        campusName: values.campusName,
         photoUrl: '', // Will be updated later
       };
       setDocumentNonBlocking(doc(firestore, 'staffProfiles', user.uid), staffProfileDoc, { merge: true });
@@ -168,6 +171,19 @@ export function StaffRegisterForm() {
                 <FormLabel>Department</FormLabel>
                 <FormControl>
                   <Input placeholder="e.g. Paleontology" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+           <FormField
+            control={form.control}
+            name="campusName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Campus Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g. Main Campus" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

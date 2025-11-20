@@ -56,15 +56,15 @@ export function TechnicianRegisterForm() {
     console.log(values);
     toast({
       title: "Registration Successful",
-      description: "Redirecting to your dashboard...",
+      description: "Redirecting to the login page...",
     });
-    router.push('/dashboard');
+    router.push('/login');
   }
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
-        <div className="space-y-4 px-1 pr-3">
+        <div className="space-y-4 px-1">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
               control={form.control}

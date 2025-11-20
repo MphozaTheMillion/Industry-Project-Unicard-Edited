@@ -17,7 +17,7 @@ import { CardFooter } from '../ui/card';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
 const formSchema = z.object({
@@ -54,6 +54,17 @@ export function StudentRegisterForm() {
     },
   });
 
+  const studentNumber = form.watch('studentNumber');
+
+  useEffect(() => {
+    if (studentNumber) {
+      form.setValue('email', `${studentNumber}@tut4life.ac.za`);
+    } else {
+      form.setValue('email', '');
+    }
+  }, [studentNumber, form.setValue]);
+
+
   function onSubmit(values: z.infer<typeof formSchema>) {
     console.log(values);
     toast({
@@ -66,7 +77,7 @@ export function StudentRegisterForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
-        <div className="space-y-4 px-1 pr-3">
+        <div className="space-y-4 px-1 pr-3 max-h-[50vh] overflow-y-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
               control={form.control}

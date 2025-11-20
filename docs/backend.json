@@ -1,0 +1,186 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the system, either a student or staff member.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user (e.g., student, staff)."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "fullName",
+        "role"
+      ]
+    },
+    "StudentProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudentProfile",
+      "type": "object",
+      "description": "Represents the profile information specific to a student.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StudentProfile entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 StudentProfile)"
+        },
+        "studentNumber": {
+          "type": "string",
+          "description": "Student identification number."
+        },
+        "surname": {
+          "type": "string",
+          "description": "Surname of the student."
+        },
+        "initials": {
+          "type": "string",
+          "description": "Initials of the student."
+        },
+        "courseCode": {
+          "type": "string",
+          "description": "Course code of the student's course."
+        },
+        "campusName": {
+          "type": "string",
+          "description": "Name of the campus the student attends."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "URL to the student's profile picture.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "studentNumber",
+        "surname",
+        "initials",
+        "courseCode",
+        "campusName",
+        "photoUrl"
+      ]
+    },
+    "StaffProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StaffProfile",
+      "type": "object",
+      "description": "Represents the profile information specific to a staff member.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StaffProfile entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 StaffProfile)"
+        },
+        "staffId": {
+          "type": "string",
+          "description": "Staff identification number."
+        },
+        "department": {
+          "type": "string",
+          "description": "Department the staff member belongs to."
+        },
+        "title": {
+          "type": "string",
+          "description": "Job title of the staff member."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "URL to the staff member's profile picture.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "staffId",
+        "department",
+        "title",
+        "photoUrl"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user account information. Path-based ownership, so only the user can read/write their data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user. This is the Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/studentProfiles/{studentProfileId}",
+        "definition": {
+          "entityName": "StudentProfile",
+          "schema": {
+            "$ref": "#/backend/entities/StudentProfile"
+          },
+          "description": "Stores student profile information. Accessible only to admins, or the user themselves. Includes the 'userId' field which references the associated user document in /users/{userId}.",
+          "params": [
+            {
+              "name": "studentProfileId",
+              "description": "The unique identifier for the student profile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/staffProfiles/{staffProfileId}",
+        "definition": {
+          "entityName": "StaffProfile",
+          "schema": {
+            "$ref": "#/backend/entities/StaffProfile"
+          },
+          "description": "Stores staff profile information. Accessible only to admins, or the user themselves. Includes the 'userId' field which references the associated user document in /users/{userId}.",
+          "params": [
+            {
+              "name": "staffProfileId",
+              "description": "The unique identifier for the staff profile."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore data structure is designed to securely store user and profile information for the Campus Card Connect application. It emphasizes authorization independence, clarity, and scalability. User data is stored separately from profile data. Authorization Independence is achieved by using path-based ownership for user profiles. The structure employs structural segregation by using distinct collections for users, student profiles, and staff profiles, which allows for more straightforward and secure rules. The structure is easy to secure via rules because each collection follows a homogeneous security posture."
+  }
+}

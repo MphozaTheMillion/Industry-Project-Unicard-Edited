@@ -54,8 +54,8 @@ export const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ profile, user }) =
                      <Image
                         src={profile.photoUrl}
                         alt="User Photo"
-                        width={100}
-                        height={100}
+                        width={120}
+                        height={120}
                         className="rounded-md border-2 border-white object-cover aspect-square"
                         data-ai-hint="person portrait"
                     />

@@ -56,10 +56,9 @@ export function AdminRegisterForm() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     if (existingUsers.includes(values.email)) {
-      toast({
-        variant: 'destructive',
-        title: 'Registration Failed',
-        description: 'An account with this email already exists.',
+      form.setError('email', {
+        type: 'manual',
+        message: 'This email address is already registered.',
       });
       return;
     }

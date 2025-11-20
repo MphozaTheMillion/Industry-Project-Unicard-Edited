@@ -35,7 +35,7 @@ const formSchema = z.object({
 });
 
 // Mock database of existing users
-const existingUsers = ['12345678@tut4life.ac.za'];
+const existingUsers = ['222655137@tut4life.ac.za', '12345678@tut4life.ac.za'];
 
 export function StudentRegisterForm() {
   const router = useRouter();
@@ -70,12 +70,11 @@ export function StudentRegisterForm() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
      if (existingUsers.includes(values.email)) {
-      toast({
-        variant: 'destructive',
-        title: 'Registration Failed',
-        description: 'An account with this email already exists.',
-      });
-      return;
+        form.setError('email', {
+            type: 'manual',
+            message: 'This email address is already registered.',
+        });
+        return;
     }
     console.log(values);
     toast({

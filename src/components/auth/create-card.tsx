@@ -2,7 +2,7 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Camera, Eye, User, Smile, CameraOff, Loader2 } from 'lucide-react';
+import { Camera, Eye, User, Smile, CameraOff, Loader2, Glasses, Watch } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { validatePhoto } from '@/ai/flows/validate-photo-flow';
@@ -15,6 +15,7 @@ const guidelines = [
   { icon: User, text: 'Take photo from the neck up.' },
   { icon: Smile, text: 'Look at the camera with a neutral expression (mouth closed).' },
   { icon: Eye, text: 'Ensure your eyes are open and clearly visible.' },
+  { icon: Glasses, text: 'Do not wear a hat or glasses.' },
 ];
 
 export function CreateCard({ onImageCapture }: CreateCardProps) {

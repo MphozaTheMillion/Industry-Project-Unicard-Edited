@@ -18,10 +18,15 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { KeyRound, Mail } from 'lucide-react';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { Label } from '../ui/label';
 
 const formSchema = z.object({
   emailOrName: z.string().min(1, { message: 'Email or full name is required.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+  role: z.enum(['student', 'staff', 'admin', 'technician'], {
+    required_error: 'You must select a role to log in.',
+  }),
 });
 
 export function LoginForm() {
@@ -37,18 +42,76 @@ export function LoginForm() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    toast({
-      title: "Login Successful",
-      description: "Redirecting to your dashboard...",
-    });
-    router.push('/dashboard');
+    // This is a mock check. In a real app, you'd check against a database.
+    const isRegistered = false; // Mocking that user is not registered
+
+    if (!isRegistered) {
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: 'Account not found. Please register first.',
+        action: (
+          <Button asChild variant="secondary" size="sm">
+            <Link href="/register">Register</Link>
+          </Button>
+        ),
+      });
+    } else {
+      console.log(values);
+      toast({
+        title: 'Login Successful',
+        description: 'Redirecting to your dashboard...',
+      });
+      router.push('/dashboard');
+    }
   }
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <CardContent className="space-y-6">
+          <FormField
+            control={form.control}
+            name="role"
+            render={({ field }) => (
+              <FormItem className="space-y-3">
+                <FormLabel>Select your role</FormLabel>
+                <FormControl>
+                  <RadioGroup
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                    className="grid grid-cols-2 gap-4"
+                  >
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value="student" />
+                      </FormControl>
+                      <Label className="font-normal">Student</Label>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value="staff" />
+                      </FormControl>
+                      <Label className="font-normal">Campus Staff</Label>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value="admin" />
+                      </FormControl>
+                      <Label className="font-normal">Administrator</Label>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value="technician" />
+                      </FormControl>
+                      <Label className="font-normal">Technician</Label>
+                    </FormItem>
+                  </RadioGroup>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name="emailOrName"
@@ -71,7 +134,7 @@ export function LoginForm() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Password</FormLabel>
-                 <div className="relative">
+                <div className="relative">
                   <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <FormControl>
                     <Input type="password" placeholder="••••••••" {...field} className="pl-10" />

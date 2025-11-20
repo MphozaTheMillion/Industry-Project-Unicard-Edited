@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { doc, getFirestore } from 'firebase/firestore';
 import { LivenessCheck, LivenessResult } from '@/components/auth/liveness-check';
@@ -19,18 +19,19 @@ export default function ViewCardPage() {
   const firestore = getFirestore();
   const [step, setStep] = useState<ViewCardStep>('start');
 
-  // Memoize Firestore document references
+  // 1. Fetch user role first
   const userDocRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
-  const studentProfileRef = useMemoFirebase(() => user ? doc(firestore, 'studentProfiles', user.uid) : null, [firestore, user]);
-  const staffProfileRef = useMemoFirebase(() => user ? doc(firestore, 'staffProfiles', user.uid) : null, [firestore, user]);
-
-  // Fetch user data
   const { data: userData, isLoading: isUserDocLoading } = useDoc(userDocRef);
-  const { data: studentProfile, isLoading: isStudentLoading } = useDoc(studentProfileRef);
-  const { data: staffProfile, isLoading: isStaffLoading } = useDoc(staffProfileRef);
 
-  const profile = userData?.role === 'student' ? studentProfile : staffProfile;
-  const isProfileLoading = userData?.role === 'student' ? isStudentLoading : isStaffLoading;
+  // 2. Conditionally create the profile reference based on the role
+  const profileRef = useMemoFirebase(() => {
+    if (!user || !userData?.role) return null;
+    const collectionName = userData.role === 'student' ? 'studentProfiles' : 'staffProfiles';
+    return doc(firestore, collectionName, user.uid);
+  }, [firestore, user, userData?.role]);
+
+  // 3. Fetch the specific profile data
+  const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
   const handleLivenessResult = (result: LivenessResult) => {
     if (result.isLive && result.isMatch) {
@@ -44,7 +45,7 @@ export default function ViewCardPage() {
     setStep('start');
   };
   
-  const isLoading = isUserLoading || isUserDocLoading || isProfileLoading;
+  const isLoading = isUserLoading || isUserDocLoading || (!!profileRef && isProfileLoading);
 
   const renderContent = () => {
     if (isLoading) {
@@ -52,6 +53,18 @@ export default function ViewCardPage() {
         <div className="flex justify-center">
             <Skeleton className="w-full max-w-md h-64" />
         </div>
+      );
+    }
+    
+    // This check is now safer because we only try to load a profile if the user and role exist.
+    if (!profileRef) {
+       return (
+        <Alert variant="destructive">
+          <AlertTitle>Could Not Determine Profile</AlertTitle>
+          <AlertDescription>
+            We could not determine your user role to load your profile. Please contact support.
+          </AlertDescription>
+        </Alert>
       );
     }
 
@@ -77,7 +90,7 @@ export default function ViewCardPage() {
       case 'liveness':
         return <LivenessCheck onResult={handleLivenessResult} referenceImageUrl={profile.photoUrl} />;
       case 'verified':
-        if (!profile) {
+        if (!profile || !userData) {
             return (
                 <Alert variant="destructive">
                     <AlertTitle>Profile Not Found</AlertTitle>

@@ -35,7 +35,7 @@ const formSchema = z.object({
 });
 
 // Mock database of existing users
-const existingUsers = ['222655137@tut4life.ac.za', '12345678@tut4life.ac.za'];
+const existingUsers = ['222655137@tut4life.ac.za', '123456789@tut4life.ac.za'];
 
 export function StudentRegisterForm() {
   const router = useRouter();
@@ -60,9 +60,9 @@ export function StudentRegisterForm() {
   const studentNumber = form.watch('studentNumber');
 
   useEffect(() => {
-    if (studentNumber) {
+    if (studentNumber && studentNumber.length <= 9) {
       form.setValue('email', `${studentNumber}@tut4life.ac.za`);
-    } else {
+    } else if (!studentNumber) {
       form.setValue('email', '');
     }
   }, [studentNumber, form]);
@@ -123,7 +123,7 @@ export function StudentRegisterForm() {
               <FormItem>
                 <FormLabel>Student Number</FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g. 12345678" {...field} />
+                  <Input placeholder="e.g. 123456789" {...field} maxLength={9} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -149,7 +149,7 @@ export function StudentRegisterForm() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input type="email" placeholder="studentnumber@tut4life.ac.za" {...field} />
+                  <Input type="email" placeholder="studentnumber@tut4life.ac.za" {...field} readOnly />
                 </FormControl>
                 <FormMessage />
               </FormItem>

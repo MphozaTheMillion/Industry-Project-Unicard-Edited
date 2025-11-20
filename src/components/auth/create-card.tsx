@@ -2,9 +2,10 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Camera, AlertTriangle, CheckCircle, User, Smile, Framer, CameraOff } from 'lucide-react';
+import { Camera, AlertTriangle, CheckCircle, User, Smile, Framer, CameraOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { validatePhoto } from '@/ai/flows/validate-photo-flow';
 
 type CreateCardProps = {
   onImageCapture: (url: string) => void;
@@ -21,6 +22,7 @@ const guidelines = [
 export function CreateCard({ onImageCapture }: CreateCardProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -54,18 +56,43 @@ export function CreateCard({ onImageCapture }: CreateCardProps) {
     };
   }, [toast]);
 
-  const handleCapture = () => {
-    if (videoRef.current) {
-      const canvas = document.createElement('canvas');
-      // Use standard 4:3 aspect ratio
-      canvas.width = videoRef.current.videoWidth;
-      canvas.height = videoRef.current.videoHeight;
-      const context = canvas.getContext('2d');
-      if (context) {
-        context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/png');
+  const handleCapture = async () => {
+    if (!videoRef.current) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = videoRef.current.videoWidth;
+    canvas.height = videoRef.current.videoHeight;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+
+    context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/jpeg'); // Use jpeg for smaller size
+
+    setIsProcessing(true);
+    try {
+      const validation = await validatePhoto({ photoDataUri: dataUrl });
+      if (validation.isValid) {
         onImageCapture(dataUrl);
+        toast({
+          title: 'Photo is valid!',
+          description: 'You can now save your new ID card photo.',
+        });
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Invalid Photo',
+          description: validation.reason || 'Please try again, following the guidelines.',
+        });
       }
+    } catch (error) {
+      console.error('Photo validation error:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Validation Failed',
+        description: 'Could not validate the photo. Please try again.',
+      });
+    } finally {
+      setIsProcessing(false);
     }
   };
 
@@ -81,6 +108,12 @@ export function CreateCard({ onImageCapture }: CreateCardProps) {
           </div>
         )}
          <div className="absolute inset-0 border-[8px] border-background/50 rounded-lg box-border" />
+         {isProcessing && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted/80 text-center p-4">
+              <Loader2 className="h-12 w-12 text-primary animate-spin mb-2" />
+              <p className="font-semibold">Analyzing Photo...</p>
+            </div>
+          )}
       </div>
 
       <div className="space-y-4">
@@ -104,9 +137,13 @@ export function CreateCard({ onImageCapture }: CreateCardProps) {
             </Alert>
         )}
 
-        <Button onClick={handleCapture} className="w-full" disabled={hasCameraPermission !== true}>
-          <Camera className="mr-2 h-4 w-4" />
-          Capture Photo
+        <Button onClick={handleCapture} className="w-full" disabled={hasCameraPermission !== true || isProcessing}>
+          {isProcessing ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Camera className="mr-2 h-4 w-4" />
+          )}
+          {isProcessing ? 'Analyzing...' : 'Capture Photo'}
         </Button>
       </div>
     </div>

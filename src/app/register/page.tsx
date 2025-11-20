@@ -1,15 +1,15 @@
 import { RegisterForm } from '@/components/auth/register-form';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Cpu } from 'lucide-react';
+import { StudentCardIcon } from '@/components/icons/student-card-icon';
 import Link from 'next/link';
 
 export default function RegisterPage() {
   return (
      <div className="flex flex-col items-center gap-4">
        <Link href="/" className="flex items-center gap-2 text-primary mb-4">
-          <Cpu className="h-8 w-8 text-accent" />
+          <StudentCardIcon className="h-8 w-8 text-accent" />
           <h1 className="font-headline text-2xl font-bold tracking-tighter text-foreground">
-            Campus Card Connect
+            Unicard
           </h1>
         </Link>
       <Card className="w-full max-w-md shadow-2xl">

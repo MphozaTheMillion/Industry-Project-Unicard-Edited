@@ -11,7 +11,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Cpu, LogOut } from 'lucide-react';
+import { StudentCardIcon } from '@/components/icons/student-card-icon';
+import { LogOut } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -22,9 +23,9 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
         <Link href="/dashboard" className="mr-6 flex items-center space-x-2">
-          <Cpu className="h-6 w-6 text-accent" />
+          <StudentCardIcon className="h-6 w-6 text-accent" />
           <span className="hidden font-bold font-headline sm:inline-block">
-            Campus Card Connect
+            Unicard
           </span>
         </Link>
         <div className="flex flex-1 items-center justify-end space-x-4">

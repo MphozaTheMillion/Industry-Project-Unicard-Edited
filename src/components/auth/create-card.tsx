@@ -97,26 +97,8 @@ export function CreateCard({ onImageCapture }: CreateCardProps) {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-      <div className="relative aspect-video w-full overflow-hidden rounded-lg border-2 border-dashed border-primary flex items-center justify-center bg-muted">
-        <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-        {hasCameraPermission === false && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted/80 text-center p-4">
-            <CameraOff className="h-12 w-12 text-muted-foreground mb-2" />
-            <p className="font-semibold">Camera Not Available</p>
-            <p className="text-sm text-muted-foreground">Please grant camera permissions.</p>
-          </div>
-        )}
-         <div className="absolute inset-0 border-[8px] border-background/50 rounded-lg box-border" />
-         {isProcessing && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted/80 text-center p-4">
-              <Loader2 className="h-12 w-12 text-primary animate-spin mb-2" />
-              <p className="font-semibold">Analyzing Photo...</p>
-            </div>
-          )}
-      </div>
-
-      <div className="space-y-4">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+      <div className="md:col-span-1 space-y-4">
         <h3 className="font-semibold text-lg">Photo Guidelines</h3>
         <ul className="space-y-3 text-sm text-muted-foreground">
           {guidelines.map((item, index) => (
@@ -136,8 +118,28 @@ export function CreateCard({ onImageCapture }: CreateCardProps) {
                 </AlertDescription>
             </Alert>
         )}
+      </div>
+      
+      <div className="md:col-span-2 flex flex-col items-center justify-start gap-4">
+        <div className="relative aspect-video w-full max-w-lg overflow-hidden rounded-lg border-2 border-dashed border-primary flex items-center justify-center bg-muted">
+          <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+          {hasCameraPermission === false && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted/80 text-center p-4">
+              <CameraOff className="h-12 w-12 text-muted-foreground mb-2" />
+              <p className="font-semibold">Camera Not Available</p>
+              <p className="text-sm text-muted-foreground">Please grant camera permissions.</p>
+            </div>
+          )}
+          <div className="absolute inset-0 border-[8px] border-background/50 rounded-lg box-border" />
+          {isProcessing && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted/80 text-center p-4">
+                <Loader2 className="h-12 w-12 text-primary animate-spin mb-2" />
+                <p className="font-semibold">Analyzing Photo...</p>
+              </div>
+            )}
+        </div>
 
-        <Button onClick={handleCapture} className="w-full" disabled={hasCameraPermission !== true || isProcessing}>
+        <Button onClick={handleCapture} className="w-full max-w-lg" disabled={hasCameraPermission !== true || isProcessing}>
           {isProcessing ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : (

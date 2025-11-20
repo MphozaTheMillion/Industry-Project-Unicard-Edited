@@ -20,6 +20,8 @@ import { useToast } from '@/hooks/use-toast';
 import { KeyRound, Mail } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
+import { useAuth } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -32,6 +34,7 @@ const formSchema = z.object({
 export function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
+  const auth = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -44,28 +47,26 @@ export function LoginForm() {
 
   const role = form.watch('role');
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // This is a mock check. In a real app, you'd check against a database.
-    const isRegistered = false; // Mocking that user is not registered
-
-    if (!isRegistered) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      await signInWithEmailAndPassword(auth, values.email, values.password);
+      toast({
+        title: 'Login Successful',
+        description: 'Redirecting to your dashboard...',
+      });
+      router.push('/dashboard');
+    } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: 'Account not found. Please register first.',
+        description: 'Account not found or password incorrect. Please check your credentials or register.',
         action: (
           <Button asChild variant="secondary" size="sm">
             <Link href="/register">Register</Link>
           </Button>
         ),
       });
-    } else {
-      console.log(values);
-      toast({
-        title: 'Login Successful',
-        description: 'Redirecting to your dashboard...',
-      });
-      router.push('/dashboard');
+      console.error("Login Error:", error);
     }
   }
 

@@ -19,6 +19,9 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import React, { useEffect } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
 
 const formSchema = z.object({
   firstName: z.string().min(1, { message: 'First name is required.' }),
@@ -34,14 +37,13 @@ const formSchema = z.object({
   path: ['confirmPassword'],
 });
 
-// Mock database of existing users
-const existingUsers = ['222655137@tut4life.ac.za', '123456789@tut4life.ac.za'];
-
 export function StudentRegisterForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = React.useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+  const auth = useAuth();
+  const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -68,20 +70,51 @@ export function StudentRegisterForm() {
   }, [studentNumber, form]);
 
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-     if (existingUsers.includes(values.email)) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
+
+      const userDoc = {
+        id: user.uid,
+        email: values.email,
+        fullName: `${values.firstName} ${values.lastName}`,
+        role: 'student',
+      };
+      setDocumentNonBlocking(doc(firestore, 'users', user.uid), userDoc, { merge: true });
+      
+      const studentProfileDoc = {
+        id: user.uid,
+        userId: user.uid,
+        studentNumber: values.studentNumber,
+        surname: values.lastName,
+        initials: values.firstName.charAt(0),
+        courseCode: values.courseCode,
+        campusName: values.campusName,
+        photoUrl: '', // Will be updated later
+      };
+      setDocumentNonBlocking(doc(firestore, 'studentProfiles', user.uid), studentProfileDoc, { merge: true });
+
+      toast({
+        title: "Registration Successful",
+        description: "Redirecting to the login page...",
+      });
+      router.push('/login');
+    } catch (error: any) {
+      if (error.code === 'auth/email-already-in-use') {
         form.setError('email', {
-            type: 'manual',
-            message: 'This email address is already registered.',
+          type: 'manual',
+          message: 'This email address is already registered.',
         });
-        return;
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Registration Failed",
+          description: error.message || "An unexpected error occurred.",
+        });
+        console.error("Registration error:", error);
+      }
     }
-    console.log(values);
-    toast({
-      title: "Registration Successful",
-      description: "Redirecting to the login page...",
-    });
-    router.push('/login');
   }
 
   return (

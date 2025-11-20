@@ -46,7 +46,7 @@ export const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ profile, user }) =
             <CardHeader className="p-4 bg-primary/10 flex-row items-center justify-between">
                 <div className="flex items-center gap-3">
                     <StudentCardIcon className="w-8 h-8 text-primary" />
-                    <CardTitle className="font-headline text-xl text-primary-foreground/90">
+                    <CardTitle className="font-headline text-xl text-primary">
                         Unicard
                     </CardTitle>
                 </div>

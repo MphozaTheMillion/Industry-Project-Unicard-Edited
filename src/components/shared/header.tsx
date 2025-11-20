@@ -65,20 +65,23 @@ export function Header() {
         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
           <Link
             href="/dashboard"
-            className="transition-colors hover:text-foreground/80 text-foreground"
+            className="transition-colors hover:text-foreground/80 text-foreground flex items-center gap-2"
           >
+            <LayoutDashboard className="h-4 w-4" />
             Dashboard
           </Link>
           <Link
             href="/dashboard/create-card"
-            className="transition-colors hover:text-foreground/80 text-foreground/60"
+            className="transition-colors hover:text-foreground/80 text-foreground/60 flex items-center gap-2"
           >
+            <CreditCard className="h-4 w-4" />
             Create Card
           </Link>
           <Link
             href="/dashboard/view-card"
-            className="transition-colors hover:text-foreground/80 text-foreground/60"
+            className="transition-colors hover:text-foreground/80 text-foreground/60 flex items-center gap-2"
           >
+            <Eye className="h-4 w-4" />
             View Card
           </Link>
         </nav>
@@ -89,8 +92,8 @@ export function Header() {
                 variant="ghost"
                 className="relative h-10 w-10 rounded-full"
               >
-                <Avatar className="h-10 w-10 bg-primary/10">
-                  <AvatarFallback className="bg-transparent text-primary font-bold">
+                <Avatar className="h-10 w-10 bg-accent text-accent-foreground">
+                  <AvatarFallback className="bg-transparent font-bold">
                     {isUserLoading ? '' : getInitials(userData?.fullName)}
                   </AvatarFallback>
                 </Avatar>

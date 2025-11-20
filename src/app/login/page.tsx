@@ -8,7 +8,7 @@ export default function LoginPage() {
   return (
     <div className="flex flex-col items-center gap-4">
        <Link href="/" className="flex items-center gap-2 text-primary mb-4">
-          <StudentCardIcon className="h-8 w-8 text-accent" />
+          <StudentCardIcon className="h-8 w-8" />
           <h1 className="font-headline text-2xl font-bold tracking-tighter text-foreground">
             Unicard
           </h1>

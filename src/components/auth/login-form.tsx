@@ -17,7 +17,7 @@ import { CardContent, CardFooter } from '../ui/card';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { KeyRound, Mail } from 'lucide-react';
+import { KeyRound, Mail, User } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
 import { useAuth } from '@/firebase';
@@ -29,6 +29,8 @@ const formSchema = z.object({
   role: z.enum(['student', 'staff', 'admin', 'technician'], {
     required_error: 'You must select a role to log in.',
   }),
+  adminId: z.string().optional(),
+  technicianId: z.string().optional(),
 });
 
 export function LoginForm() {
@@ -116,6 +118,42 @@ export function LoginForm() {
               </FormItem>
             )}
           />
+          {role === 'admin' && (
+             <FormField
+                control={form.control}
+                name="adminId"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Admin ID</FormLabel>
+                    <div className="relative">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <FormControl>
+                            <Input placeholder="e.g. ADM12345" {...field} className="pl-10" />
+                        </FormControl>
+                    </div>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+          )}
+           {role === 'technician' && (
+             <FormField
+                control={form.control}
+                name="technicianId"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Technician ID</FormLabel>
+                    <div className="relative">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <FormControl>
+                            <Input placeholder="e.g. TECH54321" {...field} className="pl-10" />
+                        </FormControl>
+                    </div>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+          )}
           <FormField
             control={form.control}
             name="email"

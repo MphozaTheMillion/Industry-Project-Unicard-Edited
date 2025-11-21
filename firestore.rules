@@ -1,20 +1,17 @@
 /**
- * Core Philosophy: This ruleset enforces a strict user-ownership model. Each user can only access and manage their own data. It uses structural segregation, with separate collections for core user accounts, student profiles, and staff profiles, to create clear and secure access boundaries.
+ * Core Philosophy: This ruleset enforces a strict user-ownership model, with special privileges for administrators.
+ * Each user can generally only access their own data, but admins can manage all user-related information.
  *
- * Data Structure: The data is organized into three top-level collections:
- *   - `/users/{userId}`: Contains core authentication and role information, directly keyed by the user's Firebase Auth UID.
- *   - `/studentProfiles/{studentProfileId}`: Contains detailed profile data for students.
- *   - `/staffProfiles/{staffProfileId}`: Contains detailed profile data for staff members.
+ * Data Structure:
+ *   - `/users/{userId}`: Contains core auth data, role, status, and last login time. Admins can list and update status.
+ *   - `/studentProfiles/{studentProfileId}`: Detailed student data. Read/write access is restricted to the owner or an admin.
+ *   - `/staffProfiles/{staffProfileId}`: Detailed staff data. Read/write access is restricted to the owner or an admin.
  *
  * Key Security Decisions:
- *   - User Isolation: All read and write operations are restricted to the owner of the data. There are no admin or cross-user permissions.
- *   - No User Listing: The ability to list documents in the `/users`, `/studentProfiles`, and `/staffProfiles` collections is explicitly disabled to prevent data scraping and protect user privacy.
- *   - Denormalized Ownership: The `/studentProfiles` and `/staffProfiles` collections rely on a `userId` field within each document to determine ownership, as their document IDs are not the user's UID. This denormalized field is validated to ensure users can only create and manage profiles linked to their own account.
- *   - Default Deny: Any operation not explicitly permitted is denied.
- *
- * Denormalization for Authorization: To secure profiles, each document in `/studentProfiles` and `/staffProfiles` must contain a `userId` field that matches the Firebase Auth UID of the owner. This avoids complex lookups and allows for direct, performant authorization checks.
- *
- * Structural Segregation: Using separate collections for `studentProfiles` and `staffProfiles` (instead of one `profiles` collection with a role flag) allows for simpler, more secure, and more performant rules, as each collection has a uniform security requirement.
+ *   - Admin Privilege: A helper function `isAdmin()` checks if the calling user has the 'admin' role by reading their user document. This is used to grant wider permissions.
+ *   - User Isolation: Non-admin users are restricted to their own data.
+ *   - Conditional User Listing: Listing documents in `/users` is only allowed for administrators to populate the management dashboard.
+ *   - Denormalized Ownership: Profiles in `/studentProfiles` and `/staffProfiles` rely on a `userId` field to link back to the user account for ownership checks.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -24,56 +21,34 @@ service cloud.firestore {
     // Helper Functions
     // ----------------------------------------------------------------
 
-    /**
-     * Checks if the user is authenticated.
-     */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /**
-     * Checks if the request comes from the owner of a document,
-     * based on the document's ID matching the user's UID.
-     */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /**
-     * Checks if the document being operated on already exists.
-     * Crucial for secure update and delete operations.
-     */
     function docExists() {
       return resource != null;
     }
 
-    /**
-     * Checks if the request is from the owner of an existing document.
-     * Combines ownership and existence checks for update/delete operations.
-     */
     function isExistingOwner(userId) {
       return isOwner(userId) && docExists();
     }
+    
+    function isAdmin() {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
 
-    /**
-     * Validates that a user is creating a profile for themselves by checking
-     * the `userId` field in the new document's data.
-     */
     function isCreatingOwnProfile() {
       return isSignedIn() && request.resource.data.userId == request.auth.uid;
     }
 
-    /**
-     * Validates that a user is accessing an existing profile that belongs to them,
-     * by checking the `userId` field in the stored document's data.
-     */
     function isAccessingOwnProfile() {
       return isSignedIn() && docExists() && resource.data.userId == request.auth.uid;
     }
 
-    /**
-     * Validates that the `userId` field is not being changed during an update.
-     */
     function isUserIdImmutable() {
       return request.resource.data.userId == resource.data.userId;
     }
@@ -83,54 +58,46 @@ service cloud.firestore {
     // ----------------------------------------------------------------
 
     /**
-     * @description Manages core user account data.
+     * @description Manages core user account data including roles and status.
      * @path /users/{userId}
-     * @allow (create) An authenticated user creating their own user document (e.g., on signup). auth.uid must match {userId}.
-     * @allow (get, update, delete) The user associated with the document accessing their own data.
-     * @deny (list) Any user, to prevent enumeration of all users in the system.
-     * @deny (get) An authenticated user trying to read another user's document.
-     * @principle Restricts access to a user's own data tree using path-based security.
+     * @allow (get, create, delete) The user associated with the document.
+     * @allow (update) The user can update their own document, and an admin can update any user's status or last sign-in time.
+     * @allow (list) Only administrators, to populate the user management dashboard.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false;
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
       allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
     /**
      * @description Manages detailed student profile data.
      * @path /studentProfiles/{studentProfileId}
-     * @allow (create) An authenticated user creating a student profile for themselves. The document's `userId` must match their auth UID.
-     * @allow (get, update, delete) The user whose UID is stored in the profile's `userId` field.
+     * @allow (get, create, update, delete) The user whose UID is in the profile's `userId` field, or an admin.
      * @deny (list) Any user, to prevent exposing all student profiles.
-     * @deny (get) An authenticated user trying to read another student's profile.
-     * @principle Enforces document ownership for all operations via a denormalized `userId` field.
      */
     match /studentProfiles/{studentProfileId} {
-      allow get: if isAccessingOwnProfile();
+      allow get: if isAccessingOwnProfile() || isAdmin();
       allow list: if false;
-      allow create: if isCreatingOwnProfile() && request.resource.data.id == studentProfileId;
-      allow update: if isAccessingOwnProfile() && isUserIdImmutable();
-      allow delete: if isAccessingOwnProfile();
+      allow create: if isCreatingOwnProfile();
+      allow update: if (isAccessingOwnProfile() || isAdmin()) && isUserIdImmutable();
+      allow delete: if isAccessingOwnProfile() || isAdmin();
     }
 
     /**
      * @description Manages detailed staff profile data.
      * @path /staffProfiles/{staffProfileId}
-     * @allow (create) An authenticated user creating a staff profile for themselves. The document's `userId` must match their auth UID.
-     * @allow (get, update, delete) The user whose UID is stored in the profile's `userId` field.
+     * @allow (get, create, update, delete) The user whose UID is in the profile's `userId` field, or an admin.
      * @deny (list) Any user, to prevent exposing all staff profiles.
-     * @deny (get) An authenticated user trying to read another staff member's profile.
-     * @principle Enforces document ownership for all operations via a denormalized `userId` field.
      */
     match /staffProfiles/{staffProfileId} {
-      allow get: if isOwner(staffProfileId) || isAccessingOwnProfile();
+      allow get: if isAccessingOwnProfile() || isAdmin();
       allow list: if false;
-      allow create: if isCreatingOwnProfile() && request.resource.data.id == staffProfileId;
-      allow update: if isAccessingOwnProfile() && isUserIdImmutable();
-      allow delete: if isAccessingOwnProfile();
+      allow create: if isCreatingOwnProfile();
+      allow update: if (isAccessingOwnProfile() || isAdmin()) && isUserIdImmutable();
+      allow delete: if isAccessingOwnProfile() || isAdmin();
     }
 
   }

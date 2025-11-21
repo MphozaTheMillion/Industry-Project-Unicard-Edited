@@ -9,6 +9,7 @@ import {
   BarChart,
   Database,
   UserX,
+  UserCheck,
 } from 'lucide-react';
 import {
   Card,
@@ -33,6 +34,10 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import { Bar, BarChart as RechartsBarChart, XAxis, YAxis } from 'recharts';
+import { useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
+import { collection, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { formatDistanceToNow } from 'date-fns';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const auditLogs = [
   {
@@ -55,20 +60,15 @@ const auditLogs = [
   },
 ];
 
-const users = [
-  {
-    name: 'Jane Doe',
-    role: 'Student',
-    status: 'Active',
-    cardId: 'STU-12345',
-  },
-  {
-    name: 'John Smith',
-    role: 'Staff',
-    status: 'Suspended',
-    cardId: 'STA-67890',
-  },
-];
+interface UserData {
+  id: string;
+  fullName: string;
+  email: string;
+  role: string;
+  status: 'Active' | 'Suspended' | 'Revoked';
+  lastSignInTime?: Timestamp;
+}
+
 
 const chartData = [
   { month: 'January', total: Math.floor(Math.random() * 5000) + 1000 },
@@ -87,6 +87,40 @@ const chartConfig = {
 };
 
 export default function AdminDashboardPage() {
+  const firestore = useFirestore();
+  const usersRef = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
+  const { data: users, isLoading: usersLoading } = useCollection<UserData>(usersRef);
+
+  const handleUpdateStatus = (userId: string, status: 'Suspended' | 'Revoked' | 'Active') => {
+    const userDocRef = doc(firestore, 'users', userId);
+    updateDocumentNonBlocking(userDocRef, { status });
+  };
+
+  const getStatusBadgeVariant = (status: UserData['status']) => {
+    switch (status) {
+      case 'Active':
+        return 'default';
+      case 'Suspended':
+        return 'secondary';
+      case 'Revoked':
+        return 'destructive';
+      default:
+        return 'outline';
+    }
+  };
+  
+  const getStatusBadgeClass = (status: UserData['status']) => {
+    switch (status) {
+      case 'Active':
+        return 'bg-green-500';
+      case 'Suspended':
+        return 'bg-yellow-500';
+      default:
+        return '';
+    }
+  };
+
+
   return (
     <div className="container mx-auto p-4 md:p-8 space-y-8">
       <div>
@@ -104,7 +138,7 @@ export default function AdminDashboardPage() {
                 <Users /> User Management
               </CardTitle>
               <CardDescription>
-                Suspend or revoke Unicard validity for users.
+                Suspend, activate, or revoke Unicard validity for users.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -112,36 +146,58 @@ export default function AdminDashboardPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>User</TableHead>
+                    <TableHead>Email</TableHead>
                     <TableHead>Role</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Last Login</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {users.map((user) => (
-                    <TableRow key={user.cardId}>
-                      <TableCell>{user.name}</TableCell>
-                      <TableCell>{user.role}</TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            user.status === 'Active' ? 'default' : 'destructive'
-                          }
-                          className={user.status === 'Active' ? 'bg-green-500' : ''}
-                        >
-                          {user.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right space-x-2">
-                        <Button variant="outline" size="sm">
-                          Suspend
-                        </Button>
-                        <Button variant="destructive" size="sm">
-                          <UserX className="mr-1 h-4 w-4" /> Revoke
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {usersLoading ? (
+                    Array.from({ length: 3 }).map((_, i) => (
+                      <TableRow key={i}>
+                        <TableCell colSpan={6}>
+                          <Skeleton className="h-8 w-full" />
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    users?.map((user) => (
+                      <TableRow key={user.id}>
+                        <TableCell>{user.fullName}</TableCell>
+                        <TableCell>{user.email}</TableCell>
+                        <TableCell className='capitalize'>{user.role}</TableCell>
+                        <TableCell>
+                           <Badge
+                              variant={getStatusBadgeVariant(user.status)}
+                              className={getStatusBadgeClass(user.status)}
+                            >
+                              {user.status || 'Unknown'}
+                            </Badge>
+                        </TableCell>
+                         <TableCell>
+                          {user.lastSignInTime
+                            ? `${formatDistanceToNow(user.lastSignInTime.toDate())} ago`
+                            : 'Never'}
+                        </TableCell>
+                        <TableCell className="text-right space-x-2">
+                          {user.status === 'Active' ? (
+                            <Button variant="outline" size="sm" onClick={() => handleUpdateStatus(user.id, 'Suspended')}>
+                              Suspend
+                            </Button>
+                          ) : (
+                             <Button variant="outline" size="sm" onClick={() => handleUpdateStatus(user.id, 'Active')}>
+                              <UserCheck className="mr-1 h-4 w-4" /> Activate
+                            </Button>
+                          )}
+                          <Button variant="destructive" size="sm" onClick={() => handleUpdateStatus(user.id, 'Revoked')}>
+                            <UserX className="mr-1 h-4 w-4" /> Revoke
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>

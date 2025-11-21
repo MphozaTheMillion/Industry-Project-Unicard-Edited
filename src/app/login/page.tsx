@@ -13,7 +13,7 @@ export default function LoginPage() {
             Unicard
           </h1>
         </Link>
-      <Card className="w-full max-w-sm shadow-2xl">
+      <Card className="w-full max-w-sm shadow-2xl bg-card">
         <CardHeader className="text-center">
           <CardTitle className="font-headline text-2xl">Secure Login</CardTitle>
           <CardDescription>Enter your credentials to access your account.</CardDescription>

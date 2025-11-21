@@ -32,11 +32,13 @@ export default function DashboardPage() {
   useEffect(() => {
     if (userData?.role === 'admin') {
       router.push('/admin');
+    } else if (userData?.role === 'technician') {
+      router.push('/technician');
     }
   }, [userData, router]);
 
   const profileRef = useMemoFirebase(() => {
-    if (!user || !userData?.role || userData.role === 'admin') return null;
+    if (!user || !userData?.role || userData.role === 'admin' || userData.role === 'technician') return null;
     const collectionName = userData.role === 'student' ? 'studentProfiles' : 'staffProfiles';
     return doc(firestore, collectionName, user.uid);
   }, [firestore, user, userData?.role]);
@@ -77,7 +79,7 @@ export default function DashboardPage() {
     return fullName.split(' ')[0];
   };
   
-  if (userData?.role === 'admin') {
+  if (userData?.role === 'admin' || userData?.role === 'technician') {
     return (
        <div className="container mx-auto px-4 py-8">
         <Skeleton className="h-10 w-1/2 mb-2" />

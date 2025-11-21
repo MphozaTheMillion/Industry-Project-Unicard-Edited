@@ -156,35 +156,8 @@ export default function TechnicianDashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Access Infrastructure Oversight */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Network /> Access Infrastructure
-            </CardTitle>
-            <CardDescription>
-              Manage and troubleshoot UniCard integration points.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-             <div className="flex items-center justify-between">
-                <p className="font-semibold">Campus Turnstiles</p>
-                 <Badge className="bg-green-500 text-primary-foreground">All Systems Online</Badge>
-             </div>
-             <div className="flex items-center justify-between">
-                <p className="font-semibold">Library Check-in</p>
-                 <Badge className="bg-green-500 text-primary-foreground">All Systems Online</Badge>
-             </div>
-             <div className="flex items-center justify-between">
-                <p className="font-semibold">Cafeteria Payments</p>
-                <Badge variant="destructive">Service Outage</Badge>
-             </div>
-            <Button variant="outline" onClick={handleViewNetwork}>View Network Map</Button>
-          </CardContent>
-        </Card>
-
         {/* Code and Deployment Verification */}
-        <Card>
+        <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CloudCog /> Code & Deployment

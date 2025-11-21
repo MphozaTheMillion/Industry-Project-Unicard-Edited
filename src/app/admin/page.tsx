@@ -27,65 +27,20 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from '@/components/ui/chart';
-import { Bar, BarChart as RechartsBarChart, XAxis, YAxis } from 'recharts';
 import { useUser, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
 import { collection, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
-
-const auditLogs = [
-  {
-    action: 'Access Granted',
-    user: 'student@tut4life.ac.za',
-    time: '2 mins ago',
-    status: 'Success',
-  },
-  {
-    action: 'Access Denied',
-    user: 'staff@outlook.com',
-    time: '5 mins ago',
-    status: 'Failed',
-  },
-  {
-    action: 'Data Modification',
-    user: 'admin@outlook.com',
-    time: '10 mins ago',
-    status: 'Success',
-  },
-];
 
 interface UserData {
   id: string;
   fullName: string;
   email: string;
   role: string;
-  campusName: string;
   status: 'Active' | 'Suspended' | 'Revoked';
   lastSignInTime?: Timestamp;
   isActive?: boolean;
 }
-
-
-const chartData = [
-  { month: 'January', total: Math.floor(Math.random() * 5000) + 1000 },
-  { month: 'February', total: Math.floor(Math.random() * 5000) + 1000 },
-  { month: 'March', total: Math.floor(Math.random() * 5000) + 1000 },
-  { month: 'April', total: Math.floor(Math.random() * 5000) + 1000 },
-  { month: 'May', total: Math.floor(Math.random() * 5000) + 1000 },
-  { month: 'June', total: Math.floor(Math.random() * 5000) + 1000 },
-];
-
-const chartConfig = {
-  total: {
-    label: 'Total',
-    color: 'hsl(var(--primary))',
-  },
-};
 
 export default function AdminDashboardPage() {
   const firestore = useFirestore();
@@ -154,8 +109,7 @@ export default function AdminDashboardPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
+      <div className="grid grid-cols-1 gap-8">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -256,82 +210,6 @@ export default function AdminDashboardPage() {
               </Table>
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <BarChart /> Reporting
-              </CardTitle>
-              <CardDescription>
-                Usage statistics and access attempts.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-                <RechartsBarChart accessibilityLayer data={chartData}>
-                   <XAxis
-                    dataKey="month"
-                    tickLine={false}
-                    tickMargin={10}
-                    axisLine={false}
-                    tickFormatter={(value) => value.slice(0, 3)}
-                  />
-                   <YAxis tickLine={false} axisLine={false} />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="total" fill="var(--color-total)" radius={4} />
-                </RechartsBarChart>
-              </ChartContainer>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="space-y-8">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Activity /> Audit Trails
-              </CardTitle>
-              <CardDescription>
-                Live feed of system activity.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {auditLogs.map((log, index) => (
-                  <div key={index} className="flex items-center">
-                    <div className="flex-1">
-                      <p className="font-medium">{log.action}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {log.user}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                       <Badge variant={log.status === 'Success' ? 'default' : 'destructive' } className={log.status === 'Success' ? 'bg-green-500' : ''}>{log.status}</Badge>
-                      <p className="text-xs text-muted-foreground">{log.time}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ShieldCheck /> Security & Data
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Button className="w-full">
-                Enforce Security Policies
-              </Button>
-              <Button variant="outline" className="w-full">
-                <Database className="mr-2 h-4 w-4" />
-                Backup & Recovery
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
       </div>
     </div>
   );

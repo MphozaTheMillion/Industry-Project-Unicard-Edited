@@ -3,6 +3,7 @@ import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
+import { UserPresence } from '@/components/auth/user-presence';
 
 export const metadata: Metadata = {
   title: 'Campus Card Connect',
@@ -24,6 +25,7 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased min-h-screen bg-background')}>
         <FirebaseClientProvider>
+          <UserPresence />
           {children}
         </FirebaseClientProvider>
         <Toaster />

@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Activity,
   ShieldCheck,
@@ -67,6 +67,7 @@ interface UserData {
   role: string;
   status: 'Active' | 'Suspended' | 'Revoked';
   lastSignInTime?: Timestamp;
+  isActive?: boolean;
 }
 
 
@@ -89,6 +90,14 @@ const chartConfig = {
 export default function AdminDashboardPage() {
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
+  const [now, setNow] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(new Date());
+    }, 60000); // Update every minute
+    return () => clearInterval(timer);
+  }, []);
 
   // Only create the query if the user is logged in (to satisfy isAdmin() rule)
   const usersRef = useMemoFirebase(() => {
@@ -159,7 +168,7 @@ export default function AdminDashboardPage() {
                     <TableHead>Email</TableHead>
                     <TableHead>Role</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Last Login</TableHead>
+                    <TableHead>Last Seen</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -193,9 +202,19 @@ export default function AdminDashboardPage() {
                             </Badge>
                         </TableCell>
                          <TableCell>
-                          {user.lastSignInTime
-                            ? `${formatDistanceToNow(user.lastSignInTime.toDate())} ago`
-                            : 'Never'}
+                          {user.isActive ? (
+                            <div className="flex items-center gap-2">
+                                <span className="relative flex h-3 w-3">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                    <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                                </span>
+                                Active Now
+                            </div>
+                          ) : user.lastSignInTime ? (
+                            `${formatDistanceToNow(user.lastSignInTime.toDate(), { addSuffix: true })}`
+                          ) : (
+                            'Never'
+                          )}
                         </TableCell>
                         <TableCell className="text-right space-x-2">
                           {user.status === 'Active' ? (

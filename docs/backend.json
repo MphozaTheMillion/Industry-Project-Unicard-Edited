@@ -28,6 +28,10 @@
           "description": "The current status of the user's account.",
           "enum": ["Active", "Suspended", "Revoked"]
         },
+        "isActive": {
+            "type": "boolean",
+            "description": "Indicates if the user is currently online."
+        },
         "lastSignInTime": {
           "type": "object",
           "description": "Timestamp of the user's last sign-in."

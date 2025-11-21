@@ -96,7 +96,7 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     const timer = setInterval(() => {
       setNow(new Date());
-    }, 1000); // Update every second for real-time feel
+    }, 1000 * 60); // Update every minute
     return () => clearInterval(timer);
   }, []);
 
@@ -217,7 +217,10 @@ export default function AdminDashboardPage() {
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                                     <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
                                 </span>
-                                Active Now
+                                <div>
+                                  <p className="font-semibold">Active Now</p>
+                                  <p className="text-xs text-muted-foreground">{formatLastLogin(user.lastSignInTime)}</p>
+                                </div>
                             </div>
                           ) : (
                             formatLastLogin(user.lastSignInTime)
@@ -337,5 +340,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-
-    

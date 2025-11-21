@@ -44,6 +44,8 @@ export function LoginForm() {
       email: '',
       password: '',
       role: 'student',
+      adminId: '',
+      technicianId: '',
     },
   });
 

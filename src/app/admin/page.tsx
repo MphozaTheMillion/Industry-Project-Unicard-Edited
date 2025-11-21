@@ -36,7 +36,7 @@ import {
 import { Bar, BarChart as RechartsBarChart, XAxis, YAxis } from 'recharts';
 import { useUser, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
 import { collection, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNowStrict } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const auditLogs = [
@@ -65,6 +65,7 @@ interface UserData {
   fullName: string;
   email: string;
   role: string;
+  campusName: string;
   status: 'Active' | 'Suspended' | 'Revoked';
   lastSignInTime?: Timestamp;
   isActive?: boolean;
@@ -95,7 +96,7 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     const timer = setInterval(() => {
       setNow(new Date());
-    }, 60000); // Update every minute
+    }, 1000); // Update every second for real-time feel
     return () => clearInterval(timer);
   }, []);
 
@@ -140,6 +141,11 @@ export default function AdminDashboardPage() {
 
   const isLoading = isUserLoading || usersLoading;
 
+  const formatLastLogin = (lastSignInTime?: Timestamp) => {
+    if (!lastSignInTime) return 'Never';
+    return formatDistanceToNowStrict(lastSignInTime.toDate(), { addSuffix: true });
+  }
+
   return (
     <div className="container mx-auto p-4 md:p-8 space-y-8">
       <div>
@@ -167,8 +173,9 @@ export default function AdminDashboardPage() {
                     <TableHead>User</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Role</TableHead>
+                    <TableHead>Campus</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Last Seen</TableHead>
+                    <TableHead>Last Login</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -179,6 +186,7 @@ export default function AdminDashboardPage() {
                         <TableCell><Skeleton className="h-5 w-24" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-32" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-24" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-20" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-24" /></TableCell>
                         <TableCell className="text-right space-x-2">
@@ -193,6 +201,7 @@ export default function AdminDashboardPage() {
                         <TableCell>{user.fullName}</TableCell>
                         <TableCell>{user.email}</TableCell>
                         <TableCell className='capitalize'>{user.role}</TableCell>
+                        <TableCell>{user.campusName}</TableCell>
                         <TableCell>
                            <Badge
                               variant={getStatusBadgeVariant(user.status)}
@@ -210,25 +219,36 @@ export default function AdminDashboardPage() {
                                 </span>
                                 Active Now
                             </div>
-                          ) : user.lastSignInTime ? (
-                            `${formatDistanceToNow(user.lastSignInTime.toDate(), { addSuffix: true })}`
                           ) : (
-                            'Never'
+                            formatLastLogin(user.lastSignInTime)
                           )}
                         </TableCell>
                         <TableCell className="text-right space-x-2">
-                          {user.status === 'Active' ? (
-                            <Button variant="outline" size="sm" onClick={() => handleUpdateStatus(user.id, 'Suspended')}>
-                              Suspend
-                            </Button>
+                          {user.role === 'admin' ? (
+                            <>
+                              <Button variant="outline" size="sm" disabled>
+                                Suspend
+                              </Button>
+                              <Button variant="destructive" size="sm" disabled>
+                                <UserX className="mr-1 h-4 w-4" /> Revoke
+                              </Button>
+                            </>
                           ) : (
-                             <Button variant="outline" size="sm" onClick={() => handleUpdateStatus(user.id, 'Active')}>
-                              <UserCheck className="mr-1 h-4 w-4" /> Activate
-                            </Button>
+                            <>
+                              {user.status === 'Active' ? (
+                                <Button variant="outline" size="sm" onClick={() => handleUpdateStatus(user.id, 'Suspended')}>
+                                  Suspend
+                                </Button>
+                              ) : (
+                                <Button variant="outline" size="sm" onClick={() => handleUpdateStatus(user.id, 'Active')}>
+                                  <UserCheck className="mr-1 h-4 w-4" /> Activate
+                                </Button>
+                              )}
+                              <Button variant="destructive" size="sm" onClick={() => handleUpdateStatus(user.id, 'Revoked')}>
+                                <UserX className="mr-1 h-4 w-4" /> Revoke
+                              </Button>
+                            </>
                           )}
-                          <Button variant="destructive" size="sm" onClick={() => handleUpdateStatus(user.id, 'Revoked')}>
-                            <UserX className="mr-1 h-4 w-4" /> Revoke
-                          </Button>
                         </TableCell>
                       </TableRow>
                     ))

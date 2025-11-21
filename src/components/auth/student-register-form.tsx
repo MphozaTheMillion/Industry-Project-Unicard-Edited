@@ -80,6 +80,7 @@ export function StudentRegisterForm() {
         email: values.email,
         fullName: `${values.firstName} ${values.lastName}`,
         role: 'student',
+        campusName: values.campusName,
       };
       setDocumentNonBlocking(doc(firestore, 'users', user.uid), userDoc, { merge: true });
       

@@ -27,6 +27,7 @@ const formSchema = z.object({
   firstName: z.string().min(1, { message: 'First name is required.' }),
   lastName: z.string().min(1, { message: 'Last name is required.' }),
   adminId: z.string().min(1, { message: 'Admin ID is required.' }),
+  campusName: z.string().min(1, { message: 'Campus name is required.' }),
   email: z.string().email({ message: 'Invalid email address.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   confirmPassword: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
@@ -49,6 +50,7 @@ export function AdminRegisterForm() {
       firstName: '',
       lastName: '',
       adminId: '',
+      campusName: '',
       email: '',
       password: '',
       confirmPassword: '',
@@ -65,6 +67,7 @@ export function AdminRegisterForm() {
         email: values.email,
         fullName: `${values.firstName} ${values.lastName}`,
         role: 'admin',
+        campusName: values.campusName,
       };
       setDocumentNonBlocking(doc(firestore, 'users', user.uid), userDoc, { merge: true });
       
@@ -73,7 +76,8 @@ export function AdminRegisterForm() {
         userId: user.uid,
         staffId: values.adminId,
         department: 'Administration',
-        title: 'Administrator',
+        surname: values.lastName,
+        campusName: values.campusName,
         photoUrl: '',
       };
       setDocumentNonBlocking(doc(firestore, 'staffProfiles', user.uid), staffProfileDoc, { merge: true });
@@ -140,6 +144,19 @@ export function AdminRegisterForm() {
                 <FormLabel>Admin ID</FormLabel>
                 <FormControl>
                   <Input placeholder="e.g. ADM12345" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+           <FormField
+            control={form.control}
+            name="campusName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Campus Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g. Main Campus" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

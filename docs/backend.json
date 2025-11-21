@@ -23,6 +23,10 @@
           "type": "string",
           "description": "Role of the user (e.g., student, staff)."
         },
+        "campusName": {
+            "type": "string",
+            "description": "The campus the user belongs to."
+        },
         "status": {
           "type": "string",
           "description": "The current status of the user's account.",
@@ -41,7 +45,8 @@
         "id",
         "email",
         "fullName",
-        "role"
+        "role",
+        "campusName"
       ]
     },
     "StudentProfile": {

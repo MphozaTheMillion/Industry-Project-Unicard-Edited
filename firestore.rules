@@ -60,22 +60,24 @@ service cloud.firestore {
     /**
      * @description Manages core user account data including roles and status.
      * @path /users/{userId}
-     * @allow (get, create, delete) The user associated with the document.
+     * @allow (get, create) The user associated with the document.
      * @allow (update) The user can update their own document, and an admin can update any user's status or last sign-in time.
      * @allow (list) Only administrators, to populate the user management dashboard.
+     * @allow (delete) Only administrators can delete users.
      */
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
       allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isOwner(userId) || isAdmin();
-      allow delete: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
     }
 
     /**
      * @description Manages detailed student profile data.
      * @path /studentProfiles/{studentProfileId}
-     * @allow (get, create, update, delete) The user whose UID is in the profile's `userId` field, or an admin.
+     * @allow (get, create, update) The user whose UID is in the profile's `userId` field, or an admin.
+     * @allow (delete) An admin.
      * @deny (list) Any user, to prevent exposing all student profiles.
      */
     match /studentProfiles/{studentProfileId} {
@@ -83,13 +85,14 @@ service cloud.firestore {
       allow list: if false;
       allow create: if isCreatingOwnProfile();
       allow update: if (isAccessingOwnProfile() || isAdmin()) && isUserIdImmutable();
-      allow delete: if isAccessingOwnProfile() || isAdmin();
+      allow delete: if isAdmin();
     }
 
     /**
      * @description Manages detailed staff profile data.
      * @path /staffProfiles/{staffProfileId}
-     * @allow (get, create, update, delete) The user whose UID is in the profile's `userId` field, or an admin.
+     * @allow (get, create, update) The user whose UID is in the profile's `userId` field, or an admin.
+     * @allow (delete) An admin.
      * @deny (list) Any user, to prevent exposing all staff profiles.
      */
     match /staffProfiles/{staffProfileId} {
@@ -97,7 +100,7 @@ service cloud.firestore {
       allow list: if false;
       allow create: if isCreatingOwnProfile();
       allow update: if (isAccessingOwnProfile() || isAdmin()) && isUserIdImmutable();
-      allow delete: if isAccessingOwnProfile() || isAdmin();
+      allow delete: if isAdmin();
     }
 
   }

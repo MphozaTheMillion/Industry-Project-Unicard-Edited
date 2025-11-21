@@ -9,6 +9,7 @@ import {
   Database,
   UserX,
   UserCheck,
+  Trash2,
 } from 'lucide-react';
 import {
   Card,
@@ -27,16 +28,17 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useUser, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
-import { collection, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { useUser, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, doc, serverTimestamp, Timestamp, getDoc } from 'firebase/firestore';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
+import { DeleteUserDialog } from '@/components/auth/delete-user-dialog';
 
 interface UserData {
   id: string;
   fullName: string;
   email: string;
-  role: string;
+  role: 'student' | 'staff' | 'admin' | 'technician';
   status: 'Active' | 'Suspended' | 'Revoked';
   lastSignInTime?: Timestamp;
   isActive?: boolean;
@@ -46,6 +48,9 @@ export default function AdminDashboardPage() {
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const [now, setNow] = useState(new Date());
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
+
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -68,6 +73,36 @@ export default function AdminDashboardPage() {
     const userDocRef = doc(firestore, 'users', userId);
     updateDocumentNonBlocking(userDocRef, { status });
   };
+  
+  const handleDeleteUser = (userToDelete: UserData) => {
+    setSelectedUser(userToDelete);
+    setIsDialogOpen(true);
+  };
+
+  const confirmDeleteUser = async () => {
+    if (!selectedUser || !firestore) return;
+
+    // Determine the profile collection based on the user's role
+    const profileCollection = selectedUser.role === 'student' ? 'studentProfiles' : 'staffProfiles';
+    const profileDocRef = doc(firestore, profileCollection, selectedUser.id);
+    const userDocRef = doc(firestore, 'users', selectedUser.id);
+
+    // Check if the profile exists before trying to delete it
+    const profileSnap = await getDoc(profileDocRef);
+    if (profileSnap.exists()) {
+        deleteDocumentNonBlocking(profileDocRef);
+    }
+    
+    // Delete the main user document
+    deleteDocumentNonBlocking(userDocRef);
+    
+    // Note: This does not delete the user from Firebase Authentication, only Firestore.
+    // A backend function would be required for full user deletion.
+
+    setIsDialogOpen(false);
+    setSelectedUser(null);
+  };
+
 
   const getStatusBadgeVariant = (status: UserData['status']) => {
     switch (status) {
@@ -185,6 +220,9 @@ export default function AdminDashboardPage() {
                               <Button variant="destructive" size="sm" disabled>
                                 <UserX className="mr-1 h-4 w-4" /> Revoke
                               </Button>
+                              <Button variant="destructive" size="sm" disabled>
+                                <Trash2 className="mr-1 h-4 w-4" /> Delete
+                              </Button>
                             </>
                           ) : (
                             <>
@@ -200,6 +238,9 @@ export default function AdminDashboardPage() {
                               <Button variant="destructive" size="sm" onClick={() => handleUpdateStatus(user.id, 'Revoked')}>
                                 <UserX className="mr-1 h-4 w-4" /> Revoke
                               </Button>
+                              <Button variant="destructive" size="sm" onClick={() => handleDeleteUser(user)}>
+                                <Trash2 className="mr-1 h-4 w-4" /> Delete
+                              </Button>
                             </>
                           )}
                         </TableCell>
@@ -211,6 +252,14 @@ export default function AdminDashboardPage() {
             </CardContent>
           </Card>
       </div>
+      {selectedUser && (
+        <DeleteUserDialog
+          isOpen={isDialogOpen}
+          onClose={() => setIsDialogOpen(false)}
+          onConfirm={confirmDeleteUser}
+          userName={selectedUser.fullName}
+        />
+      )}
     </div>
   );
 }

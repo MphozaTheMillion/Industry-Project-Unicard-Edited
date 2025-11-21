@@ -29,8 +29,14 @@ export default function DashboardPage() {
 
   const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
 
+  useEffect(() => {
+    if (userData?.role === 'admin') {
+      router.push('/admin');
+    }
+  }, [userData, router]);
+
   const profileRef = useMemoFirebase(() => {
-    if (!user || !userData?.role) return null;
+    if (!user || !userData?.role || userData.role === 'admin') return null;
     const collectionName = userData.role === 'student' ? 'studentProfiles' : 'staffProfiles';
     return doc(firestore, collectionName, user.uid);
   }, [firestore, user, userData?.role]);
@@ -70,6 +76,19 @@ export default function DashboardPage() {
     if (!fullName) return '';
     return fullName.split(' ')[0];
   };
+  
+  if (userData?.role === 'admin') {
+    return (
+       <div className="container mx-auto px-4 py-8">
+        <Skeleton className="h-10 w-1/2 mb-2" />
+        <Skeleton className="h-6 w-1/3 mb-10" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <Skeleton className="h-48 rounded-lg" />
+          <Skeleton className="h-48 rounded-lg" />
+        </div>
+      </div>
+    )
+  }
 
   const isLoading = isUserLoading || isUserDataLoading || isProfileLoading;
 

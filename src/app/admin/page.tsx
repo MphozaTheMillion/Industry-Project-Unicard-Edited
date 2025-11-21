@@ -163,7 +163,8 @@ export default function AdminDashboardPage() {
                     <TableHead>Role</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Last Login</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>Actions</TableHead>
+                    <TableHead className="text-right">Remove User</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -175,9 +176,9 @@ export default function AdminDashboardPage() {
                         <TableCell><Skeleton className="h-5 w-16" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-20" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                        <TableCell className="text-right space-x-2">
-                           <Skeleton className="h-8 w-20 inline-block" />
-                           <Skeleton className="h-8 w-20 inline-block" />
+                        <TableCell><Skeleton className="h-8 w-44" /></TableCell>
+                        <TableCell className="text-right">
+                           <Skeleton className="h-8 w-24" />
                         </TableCell>
                       </TableRow>
                     ))
@@ -211,7 +212,7 @@ export default function AdminDashboardPage() {
                             formatLastLogin(user.lastSignInTime)
                           )}
                         </TableCell>
-                        <TableCell className="text-right space-x-2">
+                        <TableCell className="space-x-2">
                           {user.role === 'admin' ? (
                             <>
                               <Button variant="outline" size="sm" disabled>
@@ -219,9 +220,6 @@ export default function AdminDashboardPage() {
                               </Button>
                               <Button variant="destructive" size="sm" disabled>
                                 <UserX className="mr-1 h-4 w-4" /> Revoke
-                              </Button>
-                              <Button variant="destructive" size="sm" disabled>
-                                <Trash2 className="mr-1 h-4 w-4" /> Delete
                               </Button>
                             </>
                           ) : (
@@ -238,11 +236,19 @@ export default function AdminDashboardPage() {
                               <Button variant="destructive" size="sm" onClick={() => handleUpdateStatus(user.id, 'Revoked')}>
                                 <UserX className="mr-1 h-4 w-4" /> Revoke
                               </Button>
-                              <Button variant="destructive" size="sm" onClick={() => handleDeleteUser(user)}>
-                                <Trash2 className="mr-1 h-4 w-4" /> Delete
-                              </Button>
                             </>
                           )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                           {user.role === 'admin' ? (
+                                <Button variant="destructive" size="sm" disabled>
+                                    <Trash2 className="mr-1 h-4 w-4" /> Delete
+                                </Button>
+                           ) : (
+                                <Button variant="destructive" size="sm" onClick={() => handleDeleteUser(user)}>
+                                    <Trash2 className="mr-1 h-4 w-4" /> Delete
+                                </Button>
+                           )}
                         </TableCell>
                       </TableRow>
                     ))

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ShieldCheck,
   Server,
@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   FileCheck2,
   HardDrive,
+  Loader2,
 } from 'lucide-react';
 import {
   Card,
@@ -19,8 +20,69 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 export default function TechnicianDashboardPage() {
+  const { toast } = useToast();
+  const [isScanning, setIsScanning] = useState(false);
+  const [isDeploying, setIsDeploying] = useState(false);
+  const [isRollingBack, setIsRollingBack] = useState(false);
+
+
+  const handleRunScan = () => {
+    setIsScanning(true);
+    toast({
+      title: "Diagnostic Scan In Progress...",
+      description: "Checking all systems for errors and vulnerabilities.",
+    });
+    setTimeout(() => {
+      setIsScanning(false);
+      toast({
+        title: "Scan Complete",
+        description: "No issues found. All systems are operating normally.",
+      });
+    }, 5000);
+  };
+
+  const handleDeploy = () => {
+    setIsDeploying(true);
+     toast({
+      title: "Deployment Initiated",
+      description: "Deploying build #202408.16 to production servers.",
+    });
+    setTimeout(() => {
+      setIsDeploying(false);
+      toast({
+        title: "Deployment Successful",
+        description: "Build #202408.16 is now live.",
+      });
+    }, 8000);
+  };
+  
+  const handleRollback = () => {
+    setIsRollingBack(true);
+    toast({
+        variant: "destructive",
+        title: "Rollback Initiated",
+        description: "Reverting to previous stable build #202408.15.",
+    });
+    setTimeout(() => {
+        setIsRollingBack(false);
+        toast({
+            title: "Rollback Complete",
+            description: "System has been restored to the previous version.",
+        });
+    }, 6000);
+  };
+  
+   const handleViewNetwork = () => {
+    toast({
+      title: "Loading Network Map...",
+      description: "This feature would typically open a network monitoring tool.",
+    });
+  };
+
+
   return (
     <div className="container mx-auto p-4 md:p-8 space-y-8">
       <div>
@@ -83,8 +145,13 @@ export default function TechnicianDashboardPage() {
                     <p>No anomalous login activity detected in the last 24 hours.</p>
                 </div>
             </div>
-            <Button className="w-full">
-              <ShieldCheck className="mr-2" /> Run Full Diagnostic Scan
+            <Button className="w-full" onClick={handleRunScan} disabled={isScanning}>
+              {isScanning ? (
+                <Loader2 className="mr-2 animate-spin" />
+              ) : (
+                <ShieldCheck className="mr-2" />
+              )}
+              {isScanning ? 'Scanning...' : 'Run Full Diagnostic Scan'}
             </Button>
           </CardContent>
         </Card>
@@ -112,7 +179,7 @@ export default function TechnicianDashboardPage() {
                 <p className="font-semibold">Cafeteria Payments</p>
                 <Badge variant="destructive">Service Outage</Badge>
              </div>
-            <Button variant="outline">View Network Map</Button>
+            <Button variant="outline" onClick={handleViewNetwork}>View Network Map</Button>
           </CardContent>
         </Card>
 
@@ -138,8 +205,14 @@ export default function TechnicianDashboardPage() {
                 </div>
              </div>
             <div className="flex gap-2">
-                <Button className="w-full">Deploy Latest Build</Button>
-                <Button variant="destructive" className="w-full">Initiate Rollback</Button>
+                <Button className="w-full" onClick={handleDeploy} disabled={isDeploying || isRollingBack}>
+                    {isDeploying && <Loader2 className="mr-2 animate-spin" />}
+                    {isDeploying ? 'Deploying...' : 'Deploy Latest Build'}
+                </Button>
+                <Button variant="destructive" className="w-full" onClick={handleRollback} disabled={isDeploying || isRollingBack}>
+                   {isRollingBack && <Loader2 className="mr-2 animate-spin" />}
+                   {isRollingBack ? 'Rolling back...' : 'Initiate Rollback'}
+                </Button>
             </div>
           </CardContent>
         </Card>

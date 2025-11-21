@@ -28,7 +28,6 @@ const formSchema = z.object({
   lastName: z.string().min(1, { message: 'Last name is required.' }),
   adminId: z.string().min(1, { message: 'Admin ID is required.' }),
   email: z.string().email({ message: 'Invalid email address.' }),
-  workCode: z.string().min(1, { message: 'Work code is required.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   confirmPassword: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
 }).refine(data => data.password === data.confirmPassword, {
@@ -51,7 +50,6 @@ export function AdminRegisterForm() {
       lastName: '',
       adminId: '',
       email: '',
-      workCode: '',
       password: '',
       confirmPassword: '',
     },
@@ -155,19 +153,6 @@ export function AdminRegisterForm() {
                 <FormLabel>Work Email</FormLabel>
                 <FormControl>
                   <Input type="email" placeholder="name@outlook.com" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="workCode"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Work Code</FormLabel>
-                <FormControl>
-                  <Input placeholder="e.g. WC54321" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

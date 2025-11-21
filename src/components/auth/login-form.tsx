@@ -21,8 +21,8 @@ import { KeyRound, Mail, User } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
 import { useAuth, useFirestore, updateDocumentNonBlocking } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { doc, serverTimestamp } from 'firebase/firestore';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { doc, serverTimestamp, getDoc } from 'firebase/firestore';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -60,6 +60,21 @@ export function LoginForm() {
 
       if (user) {
         const userDocRef = doc(firestore, 'users', user.uid);
+        const userDoc = await getDoc(userDocRef);
+
+        if (userDoc.exists()) {
+          const userData = userDoc.data();
+          if (userData.status === 'Suspended' || userData.status === 'Revoked') {
+            await signOut(auth);
+            toast({
+              variant: 'destructive',
+              title: 'Access Denied',
+              description: `Your account has been ${userData.status.toLowerCase()}. Please contact an administrator.`,
+            });
+            return;
+          }
+        }
+        
         updateDocumentNonBlocking(userDocRef, { 
           lastSignInTime: serverTimestamp(),
           status: 'Active'
@@ -142,7 +157,7 @@ export function LoginForm() {
                     <div className="relative">
                         <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <FormControl>
-                            <Input placeholder="e.g. ADM12345" {...field} className="pl-10" />
+                            <Input placeholder="e.g. ADM12345" {...field} />
                         </FormControl>
                     </div>
                     <FormMessage />
@@ -160,7 +175,7 @@ export function LoginForm() {
                     <div className="relative">
                         <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <FormControl>
-                            <Input placeholder="e.g. TECH54321" {...field} className="pl-10" />
+                            <Input placeholder="e.g. TECH54321" {...field} />
                         </FormControl>
                     </div>
                     <FormMessage />

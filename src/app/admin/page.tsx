@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { useUser, useDoc, useMemoFirebase, useCollection, updateDocumentNonBlocking } from '@/firebase';
-import { doc, collection, getFirestore, Timestamp } from 'firebase/firestore';
+import { useUser, useDoc, useMemoFirebase, useCollection, updateDocumentNonBlocking, useFirestore } from '@/firebase';
+import { doc, collection, deleteDoc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import {
   Card,
@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { UserX, ShieldOff, ShieldCheck } from 'lucide-react';
+import { UserX, ShieldOff, ShieldCheck, Trash2 } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -38,6 +38,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { DeleteUserDialog } from '@/components/auth/delete-user-dialog';
 
 type UserData = {
   id: string;
@@ -45,22 +46,22 @@ type UserData = {
   email: string;
   role: 'student' | 'staff' | 'admin' | 'technician';
   status: 'Active' | 'Suspended' | 'Revoked';
-  lastSignInTime?: Timestamp;
+  lastSignInTime?: { toDate: () => Date };
 };
 
 type ActionType = 'suspend' | 'revoke' | 'activate';
 
 export default function AdminDashboardPage() {
   const { user: authUser, isUserLoading } = useUser();
-  const firestore = getFirestore();
+  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
 
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [statusDialogOpen, setStatusDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
   const [actionType, setActionType] = useState<ActionType | null>(null);
 
-  // Step 1: Get the current user's data to verify their role
   const currentUserDocRef = useMemoFirebase(
     () => (authUser ? doc(firestore, 'users', authUser.uid) : null),
     [firestore, authUser]
@@ -69,20 +70,24 @@ export default function AdminDashboardPage() {
 
   const isAdmin = currentUserData?.role === 'admin';
 
-  // Step 2: Fetch all users ONLY if the current user is an admin
   const usersCollectionRef = useMemoFirebase(
     () => (isAdmin ? collection(firestore, 'users') : null),
     [firestore, isAdmin]
   );
   const { data: users, isLoading: areUsersLoading } = useCollection<UserData>(usersCollectionRef);
 
-  const handleActionClick = (user: UserData, action: ActionType) => {
+  const handleStatusActionClick = (user: UserData, action: ActionType) => {
     setSelectedUser(user);
     setActionType(action);
-    setDialogOpen(true);
+    setStatusDialogOpen(true);
   };
 
-  const handleConfirmAction = () => {
+  const handleDeleteClick = (user: UserData) => {
+    setSelectedUser(user);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleConfirmStatusAction = () => {
     if (!selectedUser || !actionType) return;
 
     const newStatus = {
@@ -99,12 +104,45 @@ export default function AdminDashboardPage() {
       description: `${selectedUser.fullName}'s status has been updated to ${newStatus}.`,
     });
 
-    setDialogOpen(false);
+    setStatusDialogOpen(false);
     setSelectedUser(null);
     setActionType(null);
   };
+  
+  const handleConfirmDelete = async () => {
+    if (!selectedUser) return;
+    
+    try {
+        // Delete user document
+        await deleteDoc(doc(firestore, 'users', selectedUser.id));
 
-  const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
+        // Delete profile document
+        const profileCollection = selectedUser.role === 'student' ? 'studentProfiles' : 'staffProfiles';
+        const profileDocRef = doc(firestore, profileCollection, selectedUser.id);
+        const profileDoc = await getDoc(profileDocRef);
+        if (profileDoc.exists()) {
+            await deleteDoc(profileDocRef);
+        }
+
+        toast({
+            title: 'User Deleted',
+            description: `${selectedUser.fullName} has been removed from the system.`,
+        });
+
+    } catch (error) {
+        console.error("Error deleting user:", error);
+        toast({
+            variant: "destructive",
+            title: 'Deletion Failed',
+            description: 'Could not remove the user. Please try again.',
+        });
+    }
+
+    setDeleteDialogOpen(false);
+    setSelectedUser(null);
+  };
+
+  const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
   const isLoading = isUserLoading || isCurrentUserLoading || (isAdmin && areUsersLoading);
 
@@ -207,15 +245,15 @@ export default function AdminDashboardPage() {
                         : 'Never'}
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex gap-2 justify-end">
+                      <div className="flex flex-col gap-2 items-end">
                         {user.status !== 'Active' && user.status !== 'Revoked' && (
-                          <Button variant="outline" size="sm" onClick={() => handleActionClick(user, 'activate')} disabled={user.id === authUser?.uid}>
+                          <Button variant="outline" size="sm" onClick={() => handleStatusActionClick(user, 'activate')} disabled={user.id === authUser?.uid}>
                             <ShieldCheck className="mr-2 h-4 w-4" />
                             Activate
                           </Button>
                         )}
                         {user.status === 'Active' && (
-                          <Button variant="outline" size="sm" onClick={() => handleActionClick(user, 'suspend')} disabled={user.id === authUser?.uid}>
+                          <Button variant="outline" size="sm" onClick={() => handleStatusActionClick(user, 'suspend')} disabled={user.id === authUser?.uid}>
                             <ShieldOff className="mr-2 h-4 w-4" />
                             Suspend
                           </Button>
@@ -224,13 +262,22 @@ export default function AdminDashboardPage() {
                            <Button
                             variant="destructive"
                             size="sm"
-                            onClick={() => handleActionClick(user, 'revoke')}
+                            onClick={() => handleStatusActionClick(user, 'revoke')}
                             disabled={user.id === authUser?.uid}
                           >
                             <UserX className="mr-2 h-4 w-4" />
                             Revoke
                           </Button>
                         )}
+                         <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => handleDeleteClick(user)}
+                            disabled={user.id === authUser?.uid}
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Remove
+                          </Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -247,7 +294,7 @@ export default function AdminDashboardPage() {
         </CardContent>
       </Card>
 
-      <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <AlertDialog open={statusDialogOpen} onOpenChange={setStatusDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
@@ -260,7 +307,7 @@ export default function AdminDashboardPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleConfirmAction}
+              onClick={handleConfirmStatusAction}
               className={cn(actionType !== 'activate' && 'bg-destructive text-destructive-foreground hover:bg-destructive/90')}
             >
               Confirm {actionType ? actionType.charAt(0).toUpperCase() + actionType.slice(1) : ''}
@@ -268,6 +315,13 @@ export default function AdminDashboardPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <DeleteUserDialog 
+        isOpen={deleteDialogOpen}
+        onClose={() => setDeleteDialogOpen(false)}
+        onConfirm={handleConfirmDelete}
+        userName={selectedUser?.fullName || ''}
+      />
     </div>
   );
 }

@@ -11,12 +11,16 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 
 type ViewCardStep = 'start' | 'liveness' | 'verified' | 'failed';
 
 export default function ViewCardPage() {
   const { user, isUserLoading } = useUser();
   const firestore = getFirestore();
+  const router = useRouter();
+  const { toast } = useToast();
   const [step, setStep] = useState<ViewCardStep>('start');
 
   // 1. Fetch user role first
@@ -32,6 +36,25 @@ export default function ViewCardPage() {
 
   // 3. Fetch the specific profile data
   const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
+  
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (step === 'verified') {
+      const fiveMinutes = 5 * 60 * 1000;
+      timer = setTimeout(() => {
+        toast({
+            title: 'Session Expired',
+            description: 'For security, your card view has timed out. Please verify again to view it.',
+        });
+        router.push('/dashboard');
+      }, fiveMinutes);
+    }
+
+    // Cleanup the timer if the component unmounts or the step changes
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [step, router, toast]);
 
   const handleLivenessResult = (result: LivenessResult) => {
     if (result.isLive && result.isMatch) {

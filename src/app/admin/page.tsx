@@ -203,7 +203,9 @@ export default function AdminDashboardPage() {
                 <TableHead>Role</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Last Login</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="text-center">Suspend/Activate</TableHead>
+                <TableHead className="text-center">Revoke</TableHead>
+                <TableHead className="text-center">Remove</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -244,31 +246,31 @@ export default function AdminDashboardPage() {
                         ? formatDistanceToNow(user.lastSignInTime.toDate(), { addSuffix: true })
                         : 'Never'}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex flex-col gap-2 items-end">
-                        {user.status !== 'Active' && user.status !== 'Revoked' && (
-                          <Button variant="outline" size="sm" onClick={() => handleStatusActionClick(user, 'activate')} disabled={user.id === authUser?.uid}>
-                            <ShieldCheck className="mr-2 h-4 w-4" />
-                            Activate
-                          </Button>
-                        )}
-                        {user.status === 'Active' && (
-                          <Button variant="outline" size="sm" onClick={() => handleStatusActionClick(user, 'suspend')} disabled={user.id === authUser?.uid}>
-                            <ShieldOff className="mr-2 h-4 w-4" />
-                            Suspend
-                          </Button>
-                        )}
-                        {user.status !== 'Revoked' && (
-                           <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => handleStatusActionClick(user, 'revoke')}
-                            disabled={user.id === authUser?.uid}
-                          >
-                            <UserX className="mr-2 h-4 w-4" />
-                            Revoke
-                          </Button>
-                        )}
+                    <TableCell className="text-center">
+                      {user.status !== 'Active' && user.status !== 'Revoked' ? (
+                        <Button variant="outline" size="sm" onClick={() => handleStatusActionClick(user, 'activate')} disabled={user.id === authUser?.uid}>
+                          <ShieldCheck className="mr-2 h-4 w-4" />
+                          Activate
+                        </Button>
+                      ) : (
+                        <Button variant="outline" size="sm" onClick={() => handleStatusActionClick(user, 'suspend')} disabled={user.id === authUser?.uid}>
+                          <ShieldOff className="mr-2 h-4 w-4" />
+                          Suspend
+                        </Button>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-center">
+                       <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => handleStatusActionClick(user, 'revoke')}
+                        disabled={user.id === authUser?.uid || user.status === 'Revoked'}
+                      >
+                        <UserX className="mr-2 h-4 w-4" />
+                        Revoke
+                      </Button>
+                    </TableCell>
+                     <TableCell className="text-center">
                          <Button
                             variant="destructive"
                             size="sm"
@@ -278,13 +280,12 @@ export default function AdminDashboardPage() {
                             <Trash2 className="mr-2 h-4 w-4" />
                             Remove
                           </Button>
-                      </div>
                     </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={5} className="h-24 text-center">
+                  <TableCell colSpan={7} className="h-24 text-center">
                     No users found.
                   </TableCell>
                 </TableRow>

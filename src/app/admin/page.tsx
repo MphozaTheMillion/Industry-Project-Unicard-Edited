@@ -46,6 +46,7 @@ type UserData = {
   email: string;
   role: 'student' | 'staff' | 'admin' | 'technician';
   status: 'Active' | 'Suspended' | 'Revoked';
+  campusName: string;
   lastSignInTime?: { toDate: () => Date };
 };
 
@@ -202,7 +203,7 @@ export default function AdminDashboardPage() {
                 <TableHead>User</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Last Login</TableHead>
+                <TableHead>Details</TableHead>
                 <TableHead className="text-center">Suspend/Activate</TableHead>
                 <TableHead className="text-center">Revoke</TableHead>
                 <TableHead className="text-center">Remove</TableHead>
@@ -242,9 +243,15 @@ export default function AdminDashboardPage() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      {user.lastSignInTime
-                        ? formatDistanceToNow(user.lastSignInTime.toDate(), { addSuffix: true })
-                        : 'Never'}
+                      <div className="text-sm">
+                        <p className="font-medium">{user.campusName}</p>
+                        <p className="text-muted-foreground">
+                          Last login:{' '}
+                          {user.lastSignInTime
+                            ? formatDistanceToNow(user.lastSignInTime.toDate(), { addSuffix: true })
+                            : 'Never'}
+                        </p>
+                      </div>
                     </TableCell>
                     <TableCell className="text-center">
                       {user.status !== 'Active' && user.status !== 'Revoked' ? (

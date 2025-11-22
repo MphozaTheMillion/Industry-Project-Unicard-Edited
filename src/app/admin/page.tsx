@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useUser, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { useUser, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking, useDoc } from '@/firebase';
 import { collection, doc, serverTimestamp, Timestamp, getDoc, query, orderBy } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DeleteUserDialog } from '@/components/auth/delete-user-dialog';
@@ -44,12 +44,16 @@ export default function AdminDashboardPage() {
   const { user } = useUser();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
+  
+  const userDocRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
+  const { data: currentUserData, isLoading: isCurrentUserDataLoading } = useDoc(userDocRef);
+
 
   // Only create the query if the user is logged in and is an admin
   const usersRef = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user || !currentUserData || currentUserData.role !== 'admin') return null;
     return query(collection(firestore, 'users'), orderBy('isActive', 'desc'), orderBy('lastSignInTime', 'desc'));
-  }, [firestore, user]);
+  }, [firestore, user, currentUserData]);
 
   const { data: users, isLoading: usersLoading } = useCollection<UserData>(usersRef);
 
@@ -106,7 +110,7 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const isLoading = usersLoading;
+  const isLoading = usersLoading || isCurrentUserDataLoading;
 
   return (
     <div className="container mx-auto p-4 md:p-8 space-y-8">

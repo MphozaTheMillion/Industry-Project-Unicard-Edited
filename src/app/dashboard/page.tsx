@@ -36,6 +36,11 @@ export default function DashboardPage() {
       router.push('/login');
       return;
     }
+    
+    if (userData?.role === 'admin') {
+      router.push('/admin');
+      return;
+    }
 
     if (userData?.role === 'technician') {
       router.push('/technician');

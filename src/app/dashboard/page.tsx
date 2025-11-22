@@ -30,12 +30,19 @@ export default function DashboardPage() {
   const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
 
   useEffect(() => {
+    if (isUserLoading || isUserDataLoading) return; // Wait for data to load
+    
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+
     if (userData?.role === 'admin') {
       router.push('/admin');
     } else if (userData?.role === 'technician') {
       router.push('/technician');
     }
-  }, [userData, router]);
+  }, [user, userData, isUserLoading, isUserDataLoading, router]);
 
   const profileRef = useMemoFirebase(() => {
     if (!user || !userData?.role || userData.role === 'admin' || userData.role === 'technician') return null;
@@ -47,12 +54,6 @@ export default function DashboardPage() {
 
   const [canCreateCard, setCanCreateCard] = useState(true);
   const [nextCardDate, setNextCardDate] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/login');
-    }
-  }, [user, isUserLoading, router]);
 
   useEffect(() => {
     if (profileData?.photoUrl && profileData.photoUpdatedAt) {
@@ -79,7 +80,9 @@ export default function DashboardPage() {
     return fullName.split(' ')[0];
   };
   
-  if (userData?.role === 'admin' || userData?.role === 'technician') {
+  const isLoading = isUserLoading || isUserDataLoading || isProfileLoading;
+
+  if (isLoading || userData?.role === 'admin' || userData?.role === 'technician') {
     return (
        <div className="container mx-auto px-4 py-8">
         <Skeleton className="h-10 w-1/2 mb-2" />
@@ -90,21 +93,6 @@ export default function DashboardPage() {
         </div>
       </div>
     )
-  }
-
-  const isLoading = isUserLoading || isUserDataLoading || isProfileLoading;
-
-  if (isLoading) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <Skeleton className="h-10 w-1/2 mb-2" />
-        <Skeleton className="h-6 w-1/3 mb-10" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <Skeleton className="h-48 rounded-lg" />
-          <Skeleton className="h-48 rounded-lg" />
-        </div>
-      </div>
-    );
   }
   
   const CreateCardWrapper = canCreateCard ? Link : 'div';

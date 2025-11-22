@@ -2,11 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  Activity,
-  ShieldCheck,
   Users,
-  BarChart,
-  Database,
   UserX,
   UserCheck,
   Trash2,
@@ -30,7 +26,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useUser, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, doc, serverTimestamp, Timestamp, getDoc, query, orderBy } from 'firebase/firestore';
-import { formatDistanceToNowStrict } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DeleteUserDialog } from '@/components/auth/delete-user-dialog';
 
@@ -46,26 +41,16 @@ interface UserData {
 
 export default function AdminDashboardPage() {
   const firestore = useFirestore();
-  const { user, isUserLoading } = useUser();
-  const [now, setNow] = useState(new Date());
+  const { user } = useUser();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
 
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(new Date());
-    }, 1000 * 60); // Update every minute
-    return () => clearInterval(timer);
-  }, []);
-
-  // Only create the query if the user is logged in (to satisfy isAdmin() rule)
+  // Only create the query if the user is logged in and is an admin
   const usersRef = useMemoFirebase(() => {
     if (!user) return null;
     return query(collection(firestore, 'users'), orderBy('isActive', 'desc'), orderBy('lastSignInTime', 'desc'));
   }, [firestore, user]);
 
-  // Pass the potentially null ref to the hook
   const { data: users, isLoading: usersLoading } = useCollection<UserData>(usersRef);
 
   const handleUpdateStatus = (userId: string, status: 'Suspended' | 'Revoked' | 'Active') => {
@@ -82,27 +67,20 @@ export default function AdminDashboardPage() {
   const confirmDeleteUser = async () => {
     if (!selectedUser || !firestore) return;
 
-    // Determine the profile collection based on the user's role
     const profileCollection = selectedUser.role === 'student' ? 'studentProfiles' : 'staffProfiles';
     const profileDocRef = doc(firestore, profileCollection, selectedUser.id);
     const userDocRef = doc(firestore, 'users', selectedUser.id);
 
-    // Check if the profile exists before trying to delete it
     const profileSnap = await getDoc(profileDocRef);
     if (profileSnap.exists()) {
         deleteDocumentNonBlocking(profileDocRef);
     }
     
-    // Delete the main user document
     deleteDocumentNonBlocking(userDocRef);
     
-    // Note: This does not delete the user from Firebase Authentication, only Firestore.
-    // A backend function would be required for full user deletion.
-
     setIsDialogOpen(false);
     setSelectedUser(null);
   };
-
 
   const getStatusBadgeVariant = (status: UserData['status']) => {
     switch (status) {
@@ -128,12 +106,7 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const isLoading = isUserLoading || usersLoading;
-
-  const formatLastLogin = (lastSignInTime?: Timestamp) => {
-    if (!lastSignInTime) return 'Never';
-    return formatDistanceToNowStrict(lastSignInTime.toDate(), { addSuffix: true });
-  }
+  const isLoading = usersLoading;
 
   return (
     <div className="container mx-auto p-4 md:p-8 space-y-8">

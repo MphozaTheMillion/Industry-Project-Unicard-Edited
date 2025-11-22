@@ -37,49 +37,36 @@ export function UserPresence() {
         isActive: true
     };
 
-    // Realtime Database state for being offline
-    const isOfflineForDatabase = {
-      state: 'offline',
-      last_changed: serverTimestamp(),
-    };
-    
-    // Realtime Database state for being online
-    const isOnlineForDatabase = {
-      state: 'online',
-      last_changed: serverTimestamp(),
-    };
-
-
     const connectedRef = ref(db, '.info/connected');
     const unsubscribe = onValue(connectedRef, (snapshot) => {
       if (snapshot.val() === false) {
-        // If the user is not connected to the Realtime Database, they are offline.
-        // This is handled by onDisconnect, so we can often leave this empty or
-        // use it for more immediate, client-side UI changes.
-        // The onDisconnect handler is more reliable for database writes.
         return;
       }
       
-      // When the user's client disconnects from the Realtime Database (e.g., closes browser tab)
-      // set their status to offline in BOTH databases.
-      onDisconnect(userStatusDatabaseRef).set(isOfflineForDatabase).then(() => {
-        // Also set the Firestore document to offline on disconnect
-        const userDocOnDisconnect = doc(firestore, `/users/${uid}`);
-        onDisconnect(userDocOnDisconnect).update(isOfflineForFirestore);
-        
-        // Now that the disconnect handlers are set up, set the user's status to online.
+      onDisconnect(userStatusDatabaseRef).set({ state: 'offline', last_changed: serverTimestamp() }).then(() => {
         updateDocumentNonBlocking(userStatusFirestoreRef, isOnlineForFirestore);
-        goOnline(db);
-        ref(db, `/status/${user.uid}`).set(isOnlineForDatabase);
+        ref(db, `/status/${user.uid}`).set({
+          state: 'online',
+          last_changed: serverTimestamp(),
+        });
       });
     });
 
+    // When the component unmounts (e.g., user logs out),
+    // we check if there's still a user before trying to update.
+    // This prevents an error on logout.
+    const handleBeforeUnload = () => {
+        if (auth.currentUser) {
+            updateDocumentNonBlocking(userStatusFirestoreRef, isOfflineForFirestore);
+            goOffline(db);
+        }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
     return () => {
         unsubscribe(); // Detach the listener
+        window.removeEventListener('beforeunload', handleBeforeUnload);
 
-        // When the component unmounts (e.g., user logs out),
-        // we check if there's still a user before trying to update.
-        // This prevents an error on logout.
         if (auth.currentUser) {
           updateDocumentNonBlocking(userStatusFirestoreRef, isOfflineForFirestore);
         }

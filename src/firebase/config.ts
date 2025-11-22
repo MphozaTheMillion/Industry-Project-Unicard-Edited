@@ -4,5 +4,6 @@ export const firebaseConfig = {
   "apiKey": "AIzaSyDTMsjy7c2komgbPyr449qJzYR-K3rqy2k",
   "authDomain": "studio-9592762943-7c8e7.firebaseapp.com",
   "measurementId": "",
-  "messagingSenderId": "243382895180"
+  "messagingSenderId": "243382895180",
+  "databaseURL": "https://studio-9592762943-7c8e7-default-rtdb.firebaseio.com"
 };

@@ -31,6 +31,7 @@ const formSchema = z.object({
     required_error: 'You must select a role to log in.',
   }),
   technicianId: z.string().optional(),
+  adminId: z.string().optional(),
 });
 
 export function LoginForm() {
@@ -46,6 +47,7 @@ export function LoginForm() {
       password: '',
       role: 'student',
       technicianId: '',
+      adminId: '',
     },
   });
 
@@ -145,6 +147,24 @@ export function LoginForm() {
               </FormItem>
             )}
           />
+           {role === 'admin' && (
+             <FormField
+                control={form.control}
+                name="adminId"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Admin ID</FormLabel>
+                    <div className="relative">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <FormControl>
+                            <Input placeholder="e.g. ADMIN123" {...field} className="pl-10"/>
+                        </FormControl>
+                    </div>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+          )}
            {role === 'technician' && (
              <FormField
                 control={form.control}
@@ -155,7 +175,7 @@ export function LoginForm() {
                     <div className="relative">
                         <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <FormControl>
-                            <Input placeholder="e.g. TECH54321" {...field} />
+                            <Input placeholder="e.g. TECH54321" {...field} className="pl-10" />
                         </FormControl>
                     </div>
                     <FormMessage />

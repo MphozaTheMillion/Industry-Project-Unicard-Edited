@@ -12,6 +12,11 @@ export function UserPresence() {
   const auth = useAuth(); // Get auth instance
 
   useEffect(() => {
+    // Only run this logic on the client-side
+    if (typeof window === 'undefined') {
+        return;
+    }
+
     if (!user || !firestore) {
       return;
     }

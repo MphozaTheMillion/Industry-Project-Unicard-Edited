@@ -76,10 +76,10 @@ export default function AdminDashboardPage() {
     if (!selectedUser || !firestore) return;
 
     const profileCollection = selectedUser.role === 'student' ? 'studentProfiles' : 'staffProfiles';
-    const profileDocRef = doc(firestore, profileCollection, selectedUser.id);
-    const userDocRef = doc(firestore, 'users', selectedUser.id);
-
+    
+    // Check if a profile exists before attempting to delete it.
     try {
+        const profileDocRef = doc(firestore, profileCollection, selectedUser.id);
         const profileSnap = await getDoc(profileDocRef);
         if (profileSnap.exists()) {
             deleteDocumentNonBlocking(profileDocRef);
@@ -88,6 +88,8 @@ export default function AdminDashboardPage() {
         console.warn(`Could not find or delete profile for user ${selectedUser.id} in ${profileCollection}`);
     }
     
+    // Always delete the main user document
+    const userDocRef = doc(firestore, 'users', selectedUser.id);
     deleteDocumentNonBlocking(userDocRef);
     
     setIsDialogOpen(false);

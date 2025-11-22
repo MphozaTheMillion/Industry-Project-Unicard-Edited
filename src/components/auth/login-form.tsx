@@ -27,7 +27,7 @@ import { doc, serverTimestamp, getDoc } from 'firebase/firestore';
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
-  role: z.enum(['student', 'staff', 'technician'], {
+  role: z.enum(['student', 'staff', 'technician', 'admin'], {
     required_error: 'You must select a role to log in.',
   }),
   technicianId: z.string().optional(),
@@ -126,6 +126,12 @@ export function LoginForm() {
                         <RadioGroupItem value="staff" />
                       </FormControl>
                       <Label className="font-normal">Campus Staff</Label>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value="admin" />
+                      </FormControl>
+                      <Label className="font-normal">Administrator</Label>
                     </FormItem>
                     <FormItem className="flex items-center space-x-3 space-y-0">
                       <FormControl>

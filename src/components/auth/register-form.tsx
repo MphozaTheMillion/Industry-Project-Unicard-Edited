@@ -4,13 +4,14 @@ import { CardContent } from '@/components/ui/card';
 import { StudentRegisterForm } from './student-register-form';
 import { StaffRegisterForm } from './staff-register-form';
 import { TechnicianRegisterForm } from './technician-register-form';
+import { AdminRegisterForm } from './admin-register-form';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useState } from 'react';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '../ui/form';
 import { useForm } from 'react-hook-form';
 
-type Role = 'student' | 'staff' | 'technician';
+type Role = 'student' | 'staff' | 'technician' | 'admin';
 
 export function RegisterForm() {
   const [role, setRole] = useState<Role>('student');
@@ -55,6 +56,12 @@ export function RegisterForm() {
                             </FormControl>
                             <Label htmlFor="staff">Campus Staff</Label>
                         </FormItem>
+                         <FormItem className="flex items-center space-x-2">
+                             <FormControl>
+                            <RadioGroupItem value="admin" id="admin" />
+                            </FormControl>
+                            <Label htmlFor="admin">Administrator</Label>
+                        </FormItem>
                         <FormItem className="flex items-center space-x-2">
                              <FormControl>
                             <RadioGroupItem value="technician" id="technician" />
@@ -72,6 +79,7 @@ export function RegisterForm() {
             {role === 'student' && <StudentRegisterForm />}
             {role === 'staff' && <StaffRegisterForm />}
             {role === 'technician' && <TechnicianRegisterForm />}
+            {role === 'admin' && <AdminRegisterForm />}
         </div>
       </div>
     </CardContent>

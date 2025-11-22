@@ -9,7 +9,7 @@ export default function Home() {
       <div className="text-center space-y-6 max-w-2xl mx-auto">
         
         <div className="inline-block p-5 bg-accent rounded-full shadow-sm">
-          <StudentCardIcon className="w-20 h-20 text-primary" />
+          <StudentCardIcon className="w-24 h-24 text-primary" />
         </div>
 
         <h1 className="font-headline text-5xl md:text-6xl font-bold tracking-tight text-foreground leading-tight">

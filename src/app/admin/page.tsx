@@ -46,7 +46,7 @@ export default function AdminDashboardPage() {
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
   
   const userDocRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
-  const { data: currentUserData, isLoading: isCurrentUserDataLoading } = useDoc(userDocRef);
+  const { data: currentUserData, isLoading: isCurrentUserDataLoading } = useDoc<{role: string}>(userDocRef);
 
   const isAdmin = currentUserData?.role === 'admin';
 

@@ -209,13 +209,13 @@ export default function AdminDashboardPage() {
                     <TableCell className="text-right">
                       <div className="flex gap-2 justify-end">
                         {user.status !== 'Active' && user.status !== 'Revoked' && (
-                          <Button variant="outline" size="sm" onClick={() => handleActionClick(user, 'activate')}>
+                          <Button variant="outline" size="sm" onClick={() => handleActionClick(user, 'activate')} disabled={user.id === authUser?.uid}>
                             <ShieldCheck className="mr-2 h-4 w-4" />
                             Activate
                           </Button>
                         )}
                         {user.status === 'Active' && (
-                          <Button variant="outline" size="sm" onClick={() => handleActionClick(user, 'suspend')}>
+                          <Button variant="outline" size="sm" onClick={() => handleActionClick(user, 'suspend')} disabled={user.id === authUser?.uid}>
                             <ShieldOff className="mr-2 h-4 w-4" />
                             Suspend
                           </Button>
@@ -225,6 +225,7 @@ export default function AdminDashboardPage() {
                             variant="destructive"
                             size="sm"
                             onClick={() => handleActionClick(user, 'revoke')}
+                            disabled={user.id === authUser?.uid}
                           >
                             <UserX className="mr-2 h-4 w-4" />
                             Revoke

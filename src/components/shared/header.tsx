@@ -42,7 +42,7 @@ export function Header() {
     return doc(firestore, 'users', user.uid);
   }, [firestore, user]);
 
-  const { data: userData } = useDoc<{ fullName: string; email: string }>(userDocRef);
+  const { data: userData } = useDoc<{ fullName: string; email: string; role: string }>(userDocRef);
 
   const handleLogout = async () => {
     try {
@@ -70,20 +70,24 @@ export function Header() {
             <LayoutDashboard className="h-4 w-4" />
             Dashboard
           </Link>
-          <Link
-            href="/dashboard/create-card"
-            className="transition-colors hover:text-foreground/80 text-foreground/60 flex items-center gap-2"
-          >
-            <CreditCard className="h-4 w-4" />
-            Create Card
-          </Link>
-          <Link
-            href="/dashboard/view-card"
-            className="transition-colors hover:text-foreground/80 text-foreground/60 flex items-center gap-2"
-          >
-            <Eye className="h-4 w-4" />
-            View Card
-          </Link>
+          {userData?.role !== 'admin' && (
+            <>
+              <Link
+                href="/dashboard/create-card"
+                className="transition-colors hover:text-foreground/80 text-foreground/60 flex items-center gap-2"
+              >
+                <CreditCard className="h-4 w-4" />
+                Create Card
+              </Link>
+              <Link
+                href="/dashboard/view-card"
+                className="transition-colors hover:text-foreground/80 text-foreground/60 flex items-center gap-2"
+              >
+                <Eye className="h-4 w-4" />
+                View Card
+              </Link>
+            </>
+          )}
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-4">
           <DropdownMenu>

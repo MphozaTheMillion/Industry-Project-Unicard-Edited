@@ -29,7 +29,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useUser, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
-import { collection, doc, serverTimestamp, Timestamp, getDoc } from 'firebase/firestore';
+import { collection, doc, serverTimestamp, Timestamp, getDoc, query, orderBy } from 'firebase/firestore';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DeleteUserDialog } from '@/components/auth/delete-user-dialog';
@@ -62,7 +62,7 @@ export default function AdminDashboardPage() {
   // Only create the query if the user is logged in (to satisfy isAdmin() rule)
   const usersRef = useMemoFirebase(() => {
     if (!user) return null;
-    return collection(firestore, 'users');
+    return query(collection(firestore, 'users'), orderBy('isActive', 'desc'), orderBy('lastSignInTime', 'desc'));
   }, [firestore, user]);
 
   // Pass the potentially null ref to the hook
@@ -162,7 +162,6 @@ export default function AdminDashboardPage() {
                     <TableHead>Email</TableHead>
                     <TableHead>Role</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Last Login</TableHead>
                     <TableHead>Actions</TableHead>
                     <TableHead className="text-right">Remove User</TableHead>
                   </TableRow>
@@ -175,7 +174,6 @@ export default function AdminDashboardPage() {
                         <TableCell><Skeleton className="h-5 w-32" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-16" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-20" /></TableCell>
-                        <TableCell><Skeleton className="h-5 w-24" /></TableCell>
                         <TableCell><Skeleton className="h-8 w-44" /></TableCell>
                         <TableCell className="text-right">
                            <Skeleton className="h-8 w-24" />
@@ -189,27 +187,26 @@ export default function AdminDashboardPage() {
                         <TableCell>{user.email}</TableCell>
                         <TableCell className='capitalize'>{user.role}</TableCell>
                         <TableCell>
-                           <Badge
-                              variant={getStatusBadgeVariant(user.status)}
-                              className={getStatusBadgeClass(user.status)}
-                            >
-                              {user.status || 'Unknown'}
-                            </Badge>
-                        </TableCell>
-                         <TableCell>
                           {user.isActive ? (
                             <div className="flex items-center gap-2">
                                 <span className="relative flex h-3 w-3">
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                                     <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
                                 </span>
-                                <div>
-                                  <p className="font-semibold">Active Now</p>
-                                  <p className="text-xs text-muted-foreground">{formatLastLogin(user.lastSignInTime)}</p>
-                                </div>
+                                <Badge
+                                  variant={getStatusBadgeVariant(user.status)}
+                                  className={getStatusBadgeClass(user.status)}
+                                >
+                                  Active
+                                </Badge>
                             </div>
                           ) : (
-                            formatLastLogin(user.lastSignInTime)
+                           <Badge
+                              variant={getStatusBadgeVariant(user.status)}
+                              className={getStatusBadgeClass(user.status)}
+                            >
+                              {user.status || 'Unknown'}
+                            </Badge>
                           )}
                         </TableCell>
                         <TableCell className="space-x-2">

@@ -12,12 +12,10 @@ export function StudentCardIcon(props: React.SVGProps<SVGSVGElement>) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <rect x="3" y="5" width="18" height="14" rx="2" ry="2"></rect>
-      <circle cx="8" cy="10" r="2"></circle>
-      <path d="M13 15h6"></path>
-      <path d="M13 12h6"></path>
-      <path d="M13 9h6"></path>
-      <path d="M6 15a4 4 0 0 0 4-4H4a4 4 0 0 0 4 4z"></path>
+      <rect x="5" y="5" width="14" height="14" rx="2" ry="2"></rect>
+      <line x1="9" y1="10" x2="15" y2="10"></line>
+      <line x1="9" y1="13" x2="15" y2="13"></line>
+      <line x1="9" y1="16" x2="13" y2="16"></line>
     </svg>
   );
 }

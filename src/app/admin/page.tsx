@@ -19,15 +19,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MoreHorizontal, UserX, ShieldOff, ShieldCheck } from 'lucide-react';
+import { UserX, ShieldOff, ShieldCheck } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -213,37 +207,30 @@ export default function AdminDashboardPage() {
                         : 'Never'}
                     </TableCell>
                     <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" className="h-8 w-8 p-0">
-                            <span className="sr-only">Open menu</span>
-                            <MoreHorizontal className="h-4 w-4" />
+                      <div className="flex gap-2 justify-end">
+                        {user.status !== 'Active' && user.status !== 'Revoked' && (
+                          <Button variant="outline" size="sm" onClick={() => handleActionClick(user, 'activate')}>
+                            <ShieldCheck className="mr-2 h-4 w-4" />
+                            Activate
                           </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                           {user.status !== 'Active' && (
-                            <DropdownMenuItem onClick={() => handleActionClick(user, 'activate')}>
-                              <ShieldCheck className="mr-2 h-4 w-4" />
-                              Activate
-                            </DropdownMenuItem>
-                          )}
-                          {user.status === 'Active' && (
-                            <DropdownMenuItem onClick={() => handleActionClick(user, 'suspend')}>
-                              <ShieldOff className="mr-2 h-4 w-4" />
-                              Suspend
-                            </DropdownMenuItem>
-                          )}
-                          {user.status !== 'Revoked' && (
-                             <DropdownMenuItem
-                              className="text-destructive"
-                              onClick={() => handleActionClick(user, 'revoke')}
-                            >
-                              <UserX className="mr-2 h-4 w-4" />
-                              Revoke
-                            </DropdownMenuItem>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                        )}
+                        {user.status === 'Active' && (
+                          <Button variant="outline" size="sm" onClick={() => handleActionClick(user, 'suspend')}>
+                            <ShieldOff className="mr-2 h-4 w-4" />
+                            Suspend
+                          </Button>
+                        )}
+                        {user.status !== 'Revoked' && (
+                           <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => handleActionClick(user, 'revoke')}
+                          >
+                            <UserX className="mr-2 h-4 w-4" />
+                            Revoke
+                          </Button>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))

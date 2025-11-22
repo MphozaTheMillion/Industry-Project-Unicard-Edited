@@ -8,8 +8,8 @@ export default function Home() {
     <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4">
       <div className="text-center space-y-6 max-w-2xl mx-auto">
         
-        <div className="inline-block p-4 bg-primary rounded-full shadow-sm">
-          <StudentCardIcon className="w-16 h-16 text-primary-foreground" />
+        <div className="inline-block p-4 bg-accent rounded-full shadow-sm">
+          <StudentCardIcon className="w-16 h-16 text-primary" />
         </div>
 
         <h1 className="font-headline text-5xl md:text-6xl font-bold tracking-tight text-foreground leading-tight">

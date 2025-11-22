@@ -9,7 +9,7 @@ export default function Home() {
       <div className="text-center space-y-6 max-w-2xl mx-auto">
         
         <div className="inline-block p-5 bg-accent rounded-full shadow-sm">
-          <StudentCardIcon className="w-20 h-20 text-primary" />
+          <StudentCardIcon className="w-30 h-30 text-primary" />
         </div>
 
         <h1 className="font-headline text-5xl md:text-6xl font-bold tracking-tight text-foreground leading-tight">
@@ -20,7 +20,7 @@ export default function Home() {
           Your digital student and staff card, always with you.
         </p>
         
-        <Button asChild size="lg" className="px-12 py-7 text-lg font-semibold shadow-lg hover:shadow-xl transition-shadow duration-300">
+        <Button asChild size="lg" className="px-16 py-7 text-lg font-semibold shadow-lg hover:shadow-xl transition-shadow duration-300">
           <Link href="/login">
             Get Started
             <ArrowRight className="ml-2 h-5 w-5" />

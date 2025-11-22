@@ -59,7 +59,7 @@ export function Header() {
         <Link href="/dashboard" className="mr-6 flex items-center space-x-2">
           <StudentCardIcon className="h-6 w-6 text-primary" />
           <span className="hidden font-bold font-headline sm:inline-block">
-            CampusID
+            Unicard
           </span>
         </Link>
         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
@@ -70,7 +70,7 @@ export function Header() {
             <LayoutDashboard className="h-4 w-4" />
             Dashboard
           </Link>
-          {userData?.role !== 'admin' && (
+          {userData?.role !== 'admin' && userData?.role !== 'technician' && (
             <>
               <Link
                 href="/dashboard/create-card"

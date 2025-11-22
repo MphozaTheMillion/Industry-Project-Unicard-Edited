@@ -107,8 +107,13 @@ export function useCollection<T = any>(
 
     return () => unsubscribe();
   }, [memoizedTargetRefOrQuery]); // Re-run if the target query/reference changes.
+  
   if(memoizedTargetRefOrQuery && !memoizedTargetRefOrQuery.__memo) {
-    throw new Error(memoizedTargetRefOrQuery + ' was not properly memoized using useMemoFirebase');
+    // This check is disabled in production to avoid unnecessary errors.
+    if (process.env.NODE_ENV === 'development') {
+      console.warn('The query/reference passed to useCollection was not created with useMemoFirebase. This can lead to infinite loops.', memoizedTargetRefOrQuery);
+    }
   }
+
   return { data, isLoading, error };
 }

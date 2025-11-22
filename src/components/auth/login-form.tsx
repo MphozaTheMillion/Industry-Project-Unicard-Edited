@@ -64,6 +64,15 @@ export function LoginForm() {
 
         if (userDoc.exists()) {
           const userData = userDoc.data();
+          if (userData.role !== values.role) {
+            await signOut(auth);
+            toast({
+              variant: 'destructive',
+              title: 'Role Mismatch',
+              description: `You have selected the wrong role. Please log in with your correct role.`,
+            });
+            return;
+          }
           if (userData.status === 'Suspended' || userData.status === 'Revoked') {
             await signOut(auth);
             toast({

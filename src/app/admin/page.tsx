@@ -48,15 +48,16 @@ export default function AdminDashboardPage() {
   const userDocRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
   const { data: currentUserData, isLoading: isCurrentUserDataLoading } = useDoc(userDocRef);
 
+  const isAdmin = currentUserData?.role === 'admin';
 
   // Only create the query if the user is logged in and is a confirmed admin
   const usersRef = useMemoFirebase(() => {
     // Wait until we have the current user's data and confirm they are an admin
-    if (isCurrentUserDataLoading || !currentUserData || currentUserData.role !== 'admin') {
+    if (isCurrentUserDataLoading || !isAdmin) {
       return null;
     }
     return query(collection(firestore, 'users'), orderBy('isActive', 'desc'), orderBy('lastSignInTime', 'desc'));
-  }, [firestore, currentUserData, isCurrentUserDataLoading]);
+  }, [firestore, isCurrentUserDataLoading, isAdmin]);
 
   const { data: users, isLoading: usersLoading } = useCollection<UserData>(usersRef);
 
@@ -119,9 +120,10 @@ export default function AdminDashboardPage() {
 
   const isLoading = usersLoading || isCurrentUserDataLoading;
 
-  // Render a loading state or nothing if the current user isn't an admin,
-  // preventing the table from trying to render with unauthorized data.
-  if (currentUserData && currentUserData.role !== 'admin') {
+  // This is the primary guard. It waits until the current user's data is loaded.
+  // If, after loading, the user is NOT an admin, it shows an access denied message.
+  // This prevents the `useCollection` from even attempting to run for non-admins.
+  if (!isCurrentUserDataLoading && !isAdmin) {
     return (
       <div className="container mx-auto p-4 md:p-8">
         <h1 className="text-3xl font-bold font-headline">Access Denied</h1>

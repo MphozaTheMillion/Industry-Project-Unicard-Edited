@@ -49,11 +49,14 @@ export default function AdminDashboardPage() {
   const { data: currentUserData, isLoading: isCurrentUserDataLoading } = useDoc(userDocRef);
 
 
-  // Only create the query if the user is logged in and is an admin
+  // Only create the query if the user is logged in and is a confirmed admin
   const usersRef = useMemoFirebase(() => {
-    if (!user || !currentUserData || currentUserData.role !== 'admin') return null;
+    // Wait until we have the current user's data and confirm they are an admin
+    if (isCurrentUserDataLoading || !currentUserData || currentUserData.role !== 'admin') {
+      return null;
+    }
     return query(collection(firestore, 'users'), orderBy('isActive', 'desc'), orderBy('lastSignInTime', 'desc'));
-  }, [firestore, user, currentUserData]);
+  }, [firestore, currentUserData, isCurrentUserDataLoading]);
 
   const { data: users, isLoading: usersLoading } = useCollection<UserData>(usersRef);
 
@@ -75,9 +78,13 @@ export default function AdminDashboardPage() {
     const profileDocRef = doc(firestore, profileCollection, selectedUser.id);
     const userDocRef = doc(firestore, 'users', selectedUser.id);
 
-    const profileSnap = await getDoc(profileDocRef);
-    if (profileSnap.exists()) {
-        deleteDocumentNonBlocking(profileDocRef);
+    try {
+        const profileSnap = await getDoc(profileDocRef);
+        if (profileSnap.exists()) {
+            deleteDocumentNonBlocking(profileDocRef);
+        }
+    } catch (e) {
+        console.warn(`Could not find or delete profile for user ${selectedUser.id} in ${profileCollection}`);
     }
     
     deleteDocumentNonBlocking(userDocRef);
@@ -111,6 +118,19 @@ export default function AdminDashboardPage() {
   };
 
   const isLoading = usersLoading || isCurrentUserDataLoading;
+
+  // Render a loading state or nothing if the current user isn't an admin,
+  // preventing the table from trying to render with unauthorized data.
+  if (currentUserData && currentUserData.role !== 'admin') {
+    return (
+      <div className="container mx-auto p-4 md:p-8">
+        <h1 className="text-3xl font-bold font-headline">Access Denied</h1>
+        <p className="text-muted-foreground">
+          You do not have permission to view this page.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto p-4 md:p-8 space-y-8">

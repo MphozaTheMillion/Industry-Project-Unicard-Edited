@@ -80,9 +80,9 @@ export default function DashboardPage() {
     return fullName.split(' ')[0];
   };
   
-  const isLoading = isUserLoading || isUserDataLoading || isProfileLoading;
+  const isLoading = isUserLoading || isUserDataLoading || (!!profileRef && isProfileLoading);
 
-  if (isLoading || userData?.role === 'admin' || userData?.role === 'technician') {
+  if (isLoading || !user || !userData || userData.role === 'admin' || userData.role === 'technician') {
     return (
        <div className="container mx-auto px-4 py-8">
         <Skeleton className="h-10 w-1/2 mb-2" />

@@ -1,16 +1,14 @@
 /**
- * Core Philosophy: This ruleset enforces a strict user-ownership model, with special privileges for administrators.
- * Each user can generally only access their own data, but admins can manage all user-related information.
+ * Core Philosophy: This ruleset enforces a strict user-ownership model.
+ * Each user can generally only access their own data.
  *
  * Data Structure:
- *   - `/users/{userId}`: Contains core auth data, role, status, and last login time. Admins can list and update status.
- *   - `/studentProfiles/{studentProfileId}`: Detailed student data. Read/write access is restricted to the owner or an admin.
- *   - `/staffProfiles/{staffProfileId}`: Detailed staff data. Read/write access is restricted to the owner or an admin.
+ *   - `/users/{userId}`: Contains core auth data, role, status, and last login time.
+ *   - `/studentProfiles/{studentProfileId}`: Detailed student data. Read/write access is restricted to the owner.
+ *   - `/staffProfiles/{staffProfileId}`: Detailed staff data. Read/write access is restricted to the owner.
  *
  * Key Security Decisions:
- *   - Admin Privilege: A helper function `isAdmin()` checks if the calling user has the 'admin' role by reading their user document. This is used to grant wider permissions.
- *   - User Isolation: Non-admin users are restricted to their own data.
- *   - Conditional User Listing: Listing documents in `/users` is only allowed for administrators to populate the management dashboard.
+ *   - User Isolation: Users are restricted to their own data.
  *   - Denormalized Ownership: Profiles in `/studentProfiles` and `/staffProfiles` rely on a `userId` field to link back to the user account for ownership checks.
  */
 rules_version = '2';
@@ -33,14 +31,6 @@ service cloud.firestore {
       return resource != null;
     }
 
-    function isExistingOwner(userId) {
-      return isOwner(userId) && docExists();
-    }
-    
-    function isAdmin() {
-      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
     function isCreatingOwnProfile() {
       return isSignedIn() && request.resource.data.userId == request.auth.uid;
     }
@@ -60,47 +50,43 @@ service cloud.firestore {
     /**
      * @description Manages core user account data including roles and status.
      * @path /users/{userId}
-     * @allow (get, create) The user associated with the document.
-     * @allow (update) The user can update their own document, and an admin can update any user's status or last sign-in time.
-     * @allow (list) Only administrators, to populate the user management dashboard.
-     * @allow (delete) Only administrators can delete users.
+     * @allow (get, create, update) The user associated with the document.
+     * @deny (list, delete) by default for security.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId) || isAdmin();
-      allow list: if isAdmin();
+      allow get: if isOwner(userId);
+      allow list: if false;
       allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isOwner(userId) || isAdmin();
-      allow delete: if isAdmin();
+      allow update: if isOwner(userId);
+      allow delete: if false;
     }
 
     /**
      * @description Manages detailed student profile data.
      * @path /studentProfiles/{studentProfileId}
-     * @allow (get, create, update) The user whose UID is in the profile's `userId` field, or an admin.
-     * @allow (delete) An admin.
-     * @deny (list) Any user, to prevent exposing all student profiles.
+     * @allow (get, create, update) The user whose UID is in the profile's `userId` field.
+     * @deny (list, delete) by default for security.
      */
     match /studentProfiles/{studentProfileId} {
-      allow get: if isAccessingOwnProfile() || isAdmin();
+      allow get: if isAccessingOwnProfile();
       allow list: if false;
       allow create: if isCreatingOwnProfile();
-      allow update: if (isAccessingOwnProfile() || isAdmin()) && isUserIdImmutable();
-      allow delete: if isAdmin();
+      allow update: if isAccessingOwnProfile() && isUserIdImmutable();
+      allow delete: if false;
     }
 
     /**
      * @description Manages detailed staff profile data.
      * @path /staffProfiles/{staffProfileId}
-     * @allow (get, create, update) The user whose UID is in the profile's `userId` field, or an admin.
-     * @allow (delete) An admin.
-     * @deny (list) Any user, to prevent exposing all staff profiles.
+     * @allow (get, create, update) The user whose UID is in the profile's `userId` field.
+     * @deny (list, delete) by default for security.
      */
     match /staffProfiles/{staffProfileId} {
-      allow get: if isAccessingOwnProfile() || isAdmin();
+      allow get: if isAccessingOwnProfile();
       allow list: if false;
       allow create: if isCreatingOwnProfile();
-      allow update: if (isAccessingOwnProfile() || isAdmin()) && isUserIdImmutable();
-      allow delete: if isAdmin();
+      allow update: if isAccessingOwnProfile() && isUserIdImmutable();
+      allow delete: if false;
     }
 
   }

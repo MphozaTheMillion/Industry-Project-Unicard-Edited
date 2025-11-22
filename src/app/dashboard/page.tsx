@@ -37,9 +37,7 @@ export default function DashboardPage() {
       return;
     }
 
-    if (userData?.role === 'admin') {
-      router.push('/admin');
-    } else if (userData?.role === 'technician') {
+    if (userData?.role === 'technician') {
       router.push('/technician');
     }
   }, [user, userData, isUserLoading, isUserDataLoading, router]);

@@ -27,10 +27,9 @@ import { doc, serverTimestamp, getDoc } from 'firebase/firestore';
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
-  role: z.enum(['student', 'staff', 'admin', 'technician'], {
+  role: z.enum(['student', 'staff', 'technician'], {
     required_error: 'You must select a role to log in.',
   }),
-  adminId: z.string().optional(),
   technicianId: z.string().optional(),
 });
 
@@ -46,7 +45,6 @@ export function LoginForm() {
       email: '',
       password: '',
       role: 'student',
-      adminId: '',
       technicianId: '',
     },
   });
@@ -131,12 +129,6 @@ export function LoginForm() {
                     </FormItem>
                     <FormItem className="flex items-center space-x-3 space-y-0">
                       <FormControl>
-                        <RadioGroupItem value="admin" />
-                      </FormControl>
-                      <Label className="font-normal">Administrator</Label>
-                    </FormItem>
-                    <FormItem className="flex items-center space-x-3 space-y-0">
-                      <FormControl>
                         <RadioGroupItem value="technician" />
                       </FormControl>
                       <Label className="font-normal">Technician</Label>
@@ -147,24 +139,6 @@ export function LoginForm() {
               </FormItem>
             )}
           />
-          {role === 'admin' && (
-             <FormField
-                control={form.control}
-                name="adminId"
-                render={({ field }) => (
-                <FormItem>
-                    <FormLabel>Admin ID</FormLabel>
-                    <div className="relative">
-                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <FormControl>
-                            <Input placeholder="e.g. ADM12345" {...field} />
-                        </FormControl>
-                    </div>
-                    <FormMessage />
-                </FormItem>
-                )}
-            />
-          )}
            {role === 'technician' && (
              <FormField
                 control={form.control}

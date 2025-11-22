@@ -26,6 +26,8 @@ import { doc } from 'firebase/firestore';
 const formSchema = z.object({
   firstName: z.string().min(1, { message: 'First name is required.' }),
   lastName: z.string().min(1, { message: 'Last name is required.' }),
+  adminId: z.string().min(1, { message: 'Admin ID is required.' }),
+  campusName: z.string().min(1, { message: 'Campus name is required.' }),
   email: z.string().email({ message: 'Invalid email address.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   confirmPassword: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
@@ -47,6 +49,8 @@ export function AdminRegisterForm() {
     defaultValues: {
       firstName: '',
       lastName: '',
+      adminId: '',
+      campusName: '',
       email: '',
       password: '',
       confirmPassword: '',
@@ -63,11 +67,11 @@ export function AdminRegisterForm() {
         email: values.email,
         fullName: `${values.firstName} ${values.lastName}`,
         role: 'admin',
-        campusName: 'Main Campus', // Admins might have a default
+        campusName: values.campusName,
       };
       setDocumentNonBlocking(doc(firestore, 'users', user.uid), userDoc, { merge: true });
       
-      // Admins may not need a separate profile, or it could be created here if needed.
+      // Admins may not need a separate profile, but this is where it would be created if needed.
 
       toast({
         title: "Registration Successful",
@@ -123,6 +127,32 @@ export function AdminRegisterForm() {
               )}
             />
           </div>
+           <FormField
+            control={form.control}
+            name="adminId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Admin ID</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g. ADMIN123" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+           <FormField
+            control={form.control}
+            name="campusName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Campus Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g. Main Campus" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name="email"

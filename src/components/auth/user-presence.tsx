@@ -5,11 +5,10 @@ import { useUser, useFirestore, useAuth } from '@/firebase';
 import { doc, serverTimestamp } from 'firebase/firestore';
 import { getDatabase, ref, onValue, goOffline, onDisconnect } from 'firebase/database';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { User } from 'firebase/auth';
 
 export function UserPresence() {
-  const { user } = useUser();
-  const firestore = useFirestore();
-  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -17,11 +16,14 @@ export function UserPresence() {
   }, []);
 
   useEffect(() => {
-    if (!isMounted || !user || !firestore || !auth) {
+    if (!isMounted || isUserLoading || !user) {
       return;
     }
 
+    const firestore = getFirestore();
+    const auth = getAuth();
     const db = getDatabase();
+    
     const uid = user.uid;
     const userStatusDatabaseRef = ref(db, `/status/${uid}`);
     const userStatusFirestoreRef = doc(firestore, `/users/${uid}`);
@@ -39,25 +41,22 @@ export function UserPresence() {
 
     const unsubscribeOnValue = onValue(connectedRef, (snapshot) => {
       if (snapshot.val() === false) {
-        updateDocumentNonBlocking(userStatusFirestoreRef, isOfflineForFirestore);
         return;
       }
 
       onDisconnect(userStatusDatabaseRef)
-        .set({ state: 'offline', last_changed: serverTimestamp() })
+        .set({ state: 'offline' })
         .then(() => {
           updateDocumentNonBlocking(userStatusFirestoreRef, isOnlineForFirestore);
           ref(db, `/status/${uid}`).set({
             state: 'online',
-            last_changed: serverTimestamp(),
           });
         });
     });
 
     const handleBeforeUnload = () => {
-      if (auth.currentUser) {
+      if (auth.currentUser && auth.currentUser.uid === uid) {
         updateDocumentNonBlocking(userStatusFirestoreRef, isOfflineForFirestore);
-        goOffline(db);
       }
     };
 
@@ -66,12 +65,13 @@ export function UserPresence() {
     return () => {
       unsubscribeOnValue();
       window.removeEventListener('beforeunload', handleBeforeUnload);
-      if (auth.currentUser) {
-        updateDocumentNonBlocking(userStatusFirestoreRef, isOfflineForFirestore);
+
+      if (auth.currentUser && auth.currentUser.uid === uid) {
+          updateDocumentNonBlocking(userStatusFirestoreRef, isOfflineForFirestore);
       }
       goOffline(db);
     };
-  }, [isMounted, user, firestore, auth]);
+  }, [isMounted, user, isUserLoading]);
 
   return null;
 }

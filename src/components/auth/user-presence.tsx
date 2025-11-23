@@ -69,7 +69,7 @@ export function UserPresence() {
 
     return () => {
       unsubscribeOnValue();
-      window.removeEventListener('beforeunload', handleBefor.eUnload);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
       
       const previousUser = previousUserRef.current;
       // When cleaning up, check if we are still the same user.
